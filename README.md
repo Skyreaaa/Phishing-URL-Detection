@@ -146,6 +146,17 @@ Kami mengikuti format tabel pada halaman 2 **Tugas.AI.2526.pdf** dan menambahkan
 | 240611036 | Muhammad Farel Fachrezi Andrie | | | [Farllll](https://github.com/Farllll) |
 | 240611013 | Dzaky Omar Murfid | | | |
 
+## Tabel 2. Spesifikasi Program
+
+Kami mengikuti format **Input/Output untuk Training dan Testing** pada halaman 2 `Tugas.AI.2526.pdf`. Dari format yang diperbolehkan, kami memakai **CSV**. Kami tidak mengubah file sumber; pipeline membaca `URL` dan `label`, membagi baris menjadi train dan test, lalu menghitung fitur setelah split.
+
+| | Training | Testing |
+|---|---|---|
+| **Input** | Bagian train dari CSV PhiUSIIL: **188.636 baris** berisi URL dan label asli. Setelah split, kami menghitung 18 fitur dari URL dan memakai label sebagai target training. Salinan split disimpan di `train.csv`. | Bagian test dari CSV yang sama: **47.159 baris** berisi URL dan label asli. Kami memakai model hasil training untuk memprediksi kelas dari 18 fitur URL. Label asli hanya dipakai untuk evaluasi. Salinan split disimpan di `test.csv`. |
+| **Output** | 1. Classifier Random Forest tersimpan di `model.joblib`.<br>2. Output kelas untuk data train: **belum dihasilkan oleh program**.<br>3. Akurasi train: **belum dihitung oleh program**.<br>4. Grafik train: tidak dibuat (opsional). | 1. Output kelas per baris test tersimpan di `test_predictions.csv`.<br>2. Akurasi test **99,52%** pada run 80:20 yang kami laporkan; metrik terperinci tersedia di `metrics.json` dan `metrics_summary.csv`.<br>3. Grafik opsional tersedia sebagai `confusion_matrix.png`. |
+
+Kami menjalankan training dan evaluasi test dalam satu perintah, `main.py train`. Perintah `main.py predict` kami gunakan untuk demo prediksi satu URL baru, bukan untuk menghitung akurasi test set.
+
 ## Fungsi tiap script
 
 | File | Fungsi |
