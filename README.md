@@ -94,7 +94,7 @@ Input: `https://example.test/demo?id=12` (alamat contoh, tidak dibuka).
 
 - Host: `example.test` = 12 karakter; path: `/demo` = 5 karakter; query: `id=12` = 5 karakter. Panjang total = 8 + 12 + 5 + 1 + 5 = **31**.
 - Ada **2 digit**, **22 huruf** (rasio **22/31 ~= 0,7097**), **1 titik** di URL sekaligus di hostname, **1 tanda sama dengan**, dan **1 segmen path**. `has_query=1`, `explicit_https=1`, dan `hostname_is_ip=0`; hitungan simbol lain bernilai 0.
-- **Contoh Gini, bukan isi pohon hasil training:** node berisi 3 legitimate dan 3 phishing punya Gini `1 - (3/6)^2 - (3/6)^2 = 0,50`. Jika satu kandidat split memisahkannya menjadi (2 legitimate, 0 phishing) dan (1 legitimate, 3 phishing), Gini gabungannya `(2/6 × 0) + (4/6 × 0,375) = 0,25`. Artinya split tersebut mengurangi impurity sebesar **0,25**.
+- **Contoh Gini, bukan isi pohon hasil training:** node berisi 3 legitimate dan 3 phishing punya Gini `1 - (3/6)^2 - (3/6)^2 = 0,50`. Jika satu kandidat split memisahkannya menjadi (2 legitimate, 0 phishing) dan (1 legitimate, 3 phishing), Gini gabungannya `(2/6 x 0) + (4/6 x 0,375) = 0,25`. Artinya split tersebut mengurangi impurity sebesar **0,25**.
 
 ### Dari fitur ke output: jejak model yang benar-benar dijalankan
 
@@ -153,9 +153,23 @@ Kami mengikuti format **Input/Output untuk Training dan Testing** pada halaman 2
 | | Training | Testing |
 |---|---|---|
 | **Input** | Bagian train dari CSV PhiUSIIL: **188.636 baris** berisi URL dan label asli. Setelah split, kami menghitung 18 fitur dari URL dan memakai label sebagai target training. Salinan split disimpan di `train.csv`. | Bagian test dari CSV yang sama: **47.159 baris** berisi URL dan label asli. Kami memakai model hasil training untuk memprediksi kelas dari 18 fitur URL. Label asli hanya dipakai untuk evaluasi. Salinan split disimpan di `test.csv`. |
-| **Output** | 1. Classifier Random Forest tersimpan di `model.joblib`.<br>2. Output kelas untuk data train: **belum dihasilkan oleh program**.<br>3. Akurasi train: **belum dihitung oleh program**.<br>4. Grafik train: tidak dibuat (opsional). | 1. Output kelas per baris test tersimpan di `test_predictions.csv`.<br>2. Akurasi test **99,52%** pada run 80:20 yang kami laporkan; metrik terperinci tersedia di `metrics.json` dan `metrics_summary.csv`.<br>3. Grafik opsional tersedia sebagai `confusion_matrix.png`. |
+| **Output** | 1. Classifier Random Forest tersimpan di `model.joblib`.<br>2. Output kelas per baris train tersedia di `train_predictions.csv`.<br>3. Akurasi train **99,5998%**; metrik tersimpan di `train_metrics.json`.<br>4. Grafik opsional tersedia sebagai `train_confusion_matrix.png`. | 1. Output kelas per baris test tersimpan di `test_predictions.csv`.<br>2. Akurasi test **99,52%** pada run 80:20 yang kami laporkan; metrik terperinci tersedia di `metrics.json` dan `metrics_summary.csv`.<br>3. Grafik opsional tersedia sebagai `confusion_matrix.png`. |
 
 Kami menjalankan training dan evaluasi test dalam satu perintah, `main.py train`. Perintah `main.py predict` kami gunakan untuk demo prediksi satu URL baru, bukan untuk menghitung akurasi test set.
+
+## Hasil train 80:20 (model tersimpan)
+
+Kami menjalankan prediksi ulang pada **188.636 baris train** dengan model tersimpan dari run 12 Desember 2026, tanpa fit ulang. Model memprediksi **187.881 baris dengan benar**: `187.881 / 188.636 x 100 = 99,5998%`. Ini akurasi pada data yang dipakai untuk fit, bukan ukuran performa pada data baru. Akurasi test pada run yang sama tetap **99,52%**.
+
+![Confusion matrix train: 107843 legitimate benar, 37 false positive, 718 false negative, 80038 phishing benar](docs/images/train-confusion-matrix.png)
+
+Untuk menghasilkan `train_predictions.csv`, `train_metrics.json`, dan `train_confusion_matrix.png` dari run lokal yang sudah ada:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.train_report --run-dir outputs/visible-80-20-20261212-123625/80_20
+```
+
+CSV hasil berisi `source_row`, `actual_label`, dan `predicted_label` untuk setiap baris train, tanpa menyertakan URL mentah. Output disimpan di folder run lokal.
 
 ## Fungsi tiap script
 
@@ -171,6 +185,7 @@ Kami menjalankan training dan evaluasi test dalam satu perintah, `main.py train`
 | `src/model/train.py` | Sambungkan pipeline, jalankan fit dan evaluasi, lalu simpan hasil. |
 | `src/evaluation/metrics.py` | Hitung metrik dan confusion matrix dari label asli serta hasil prediksi. |
 | `src/evaluation/report.py` | Buat laporan dan gambar confusion matrix dari hasil evaluasi. |
+| `src/evaluation/train_report.py` | Buat prediksi, metrik, dan grafik train dari model tersimpan tanpa fit ulang. |
 | `src/inference/predict.py` | Pakai model tersimpan untuk prediksi satu URL baru dan tampilkan skor phishing. |
 | `tests/test_pipeline.py` | Cek schema fitur, split/train/predict, dan label positif untuk metrik. |
 | `config.yaml` | Atur path dataset, split, dan parameter model. |

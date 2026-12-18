@@ -21,7 +21,7 @@ METRICS = (
 )
 
 
-def render_matrix(matrix, destination, train_rows, test_rows):
+def render_matrix(matrix, destination, train_rows, test_rows, *, split="test"):
     """Gambar confusion matrix ke PNG. Baris = label asli, kolom = prediksi."""
     fig = Figure(figsize=(9, 6), dpi=200, facecolor="#f7f9fc")
     FigureCanvasAgg(fig)
@@ -50,7 +50,7 @@ def render_matrix(matrix, destination, train_rows, test_rows):
     fig.text(.09, .92, "Confusion matrix", fontsize=27, color="#122635", fontweight="bold")
     fig.text(.09, .857, f"Random Forest | PhiUSIIL | {train_rows:,} train / {test_rows:,} test".replace(",", "."),
              fontsize=12, color="#344858")
-    fig.text(.09, .055, "Angka di tiap kotak adalah jumlah URL pada test set.", fontsize=10, color="#344858")
+    fig.text(.09, .055, f"Angka di tiap kotak adalah jumlah URL pada {split} set.", fontsize=10, color="#344858")
     fig.savefig(destination, dpi=200)
 
 
