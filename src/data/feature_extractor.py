@@ -7,7 +7,15 @@ from urllib.parse import urlsplit
 import pandas as pd
 
 def extract_url_features(raw):
-    """Terima satu URL sebagai teks. Balikin dictionary berisi 18 fitur numerik tanpa membuka URL atau kontak host."""
+    """Kami menerima satu URL sebagai teks dan mengembalikan satu baris berisi 18 angka.
+    Kami buang spasi di ujung, lalu pisahkan hostname, path, dan query. Dari
+    https://example.test/demo?id=12, panjang URL = 8 + 12 + 5 + 1 + 5 = 31.
+    Digitnya 2 (1 dan 2); ada 22 huruf, jadi letter_ratio = 22/31 = 0,709677.
+    Path /demo punya satu segmen. Query id=12 panjangnya 5, maka has_query=1.
+    Awalan HTTPS eksplisit memberi 1; hostname example.test bukan IP, jadi 0.
+    Kalau parsing gagal, hostname/path/query kosong, tapi hitungan teks tetap jalan.
+    Kami tidak membuka URL, menjalankan DNS lookup, atau membaca isi halaman.
+    """
     url = raw.strip()
 
     # Kalau URL nggak punya skema, tambahin `//` hanya untuk parsing host. Panjang dan hitungan
@@ -48,7 +56,11 @@ def extract_url_features(raw):
     }
 
 def transform_urls(urls):
-    """Terima kumpulan URL. Panggil extract_url_features() per baris dan balikin DataFrame fitur dengan urutan kolom yang konsisten."""
+    """Kami menerima kumpulan teks URL dan memakai extract_url_features() per URL.
+    Kami menyusun hasilnya menjadi tabel: satu baris untuk satu URL dan satu kolom
+    untuk setiap fitur. Train, test, dan predict memakai kolom dalam urutan yang sama.
+    Fungsi ini tidak memakai label dan tidak mengubah model.
+    """
     
     # Setiap dictionary jadi satu baris. Nama fitur jadi kolom; urutannya konsisten karena semua
     # baris dibuat dari `extract_url_features()`.

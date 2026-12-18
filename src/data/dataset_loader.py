@@ -4,7 +4,13 @@
 import pandas as pd
 
 def load_dataset(path, expected_rows):
-    """Terima path CSV dan jumlah baris yang diharapkan. Balikin DataFrame URL dan label dengan source_row sebagai index, atau stop kalau datanya nggak cocok."""
+    """Kami menerima path CSV dan jumlah baris yang seharusnya tersedia.
+    Kami membaca kolom URL dan label, lalu memastikan ada 235.795 baris pada dataset
+    run 80:20, dua label yang sah (0 dan 1), dan tidak ada URL kosong. Kalau validasi
+    gagal, kami hentikan proses; kami tidak membuang atau mengganti baris diam-diam.
+    Outputnya tabel URL dan label. source_row adalah nomor baris data mulai dari 0,
+    tanpa header, supaya prediksi bisa dilacak ke data sumber.
+    """
     
     # `usecols` membatasi data yang dibaca. `keep_default_na=False` bikin URL kosong tetap kelihatan
     # sebagai string kosong, jadi bisa ditolak eksplisit.

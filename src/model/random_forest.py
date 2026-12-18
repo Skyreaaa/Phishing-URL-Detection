@@ -4,7 +4,25 @@
 from sklearn.ensemble import RandomForestClassifier
 
 def create_model(config):
-    """Terima dictionary parameter model. Balikin RandomForestClassifier yang belum di-fit."""
+    """Kami meneruskan parameter dari config.yaml ke RandomForestClassifier.
+    Outputnya classifier yang belum di-fit. Pada run 80:20, kami memakai 100 pohon,
+    Gini, dan bootstrap: tiap pohon mengambil sampel dari train dengan pengembalian.
+    Karena itu satu baris bisa terhitung berulang. max_features=sqrt memberi
+    floor(sqrt(18))=4 kandidat fitur awal per node. max_depth=20 membatasi jumlah
+    split pada satu jalur root ke leaf, bukan jumlah split seluruh pohon.
+
+    Contoh aktual dari root pohon pertama pada run 80:20, bukan angka simulasi:
+    - Root berisi 80.554 phishing dan 108.082 legitimate (hitungan berbobot bootstrap).
+      Gini = 1 - (80554/188636)^2 - (108082/188636)^2 = 0,489352.
+    - Split digit_count <= 0,5 menghasilkan anak kiri: 42.213 phishing dan 105.169
+      legitimate (Gini 0,408766), serta anak kanan: 38.341 phishing dan 2.913
+      legitimate (Gini 0,131251).
+    - Gini sesudah split = (147382/188636 x 0,408766) +
+      (41254/188636 x 0,131251) = sekitar 0,348075.
+      Penurunan Gini sekitar 0,141277. Angka ini menjelaskan split saat training,
+      bukan probabilitas phishing saat predict. Kami tidak menghitung Gini ulang
+      ketika program menerima URL baru.
+    """
     
     # Contoh ini pakai nilai yang ada di config.yaml sekarang.
     # n_estimators=100: bikin 100 decision tree dan gabungkan prediksinya.

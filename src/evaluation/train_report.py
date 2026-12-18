@@ -12,7 +12,15 @@ from .report import render_matrix
 
 
 def evaluate_train(run_dir):
-    """Cek input satu run, prediksi tiap baris train, lalu simpan CSV, metrik, dan grafik."""
+    """Kami menerima folder split yang berisi train.csv, metrics.json, dan model lokal.
+    Kami cek jumlah baris, index, label, dan schema 18 fitur sebelum predict.
+    Kami memakai model tersimpan tanpa fit ulang dan mencocokkan prediksi dengan
+    label asli. Pada run 80:20, 107.843 legitimate dan 80.038 phishing benar:
+    (107.843 + 80.038) / 188.636 = 99,5998% accuracy. Ini hasil pada data train,
+    bukan kemampuan model pada data baru.
+    Kami simpan CSV prediksi tanpa teks URL, JSON metrik, serta PNG matriks train.
+    Output fungsi adalah dictionary metrik train. File hasil test tidak diganti.
+    """
     folder = Path(run_dir)
     saved = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
     train = pd.read_csv(folder / "train.csv", usecols=["source_row", "URL", "label"],
@@ -47,7 +55,10 @@ def evaluate_train(run_dir):
 
 
 def main():
-    """Terima folder split dari CLI dan tampilkan ringkasan akurasi train."""
+    """Kami membaca --run-dir dari terminal, menjalankan evaluate_train(), lalu
+    menampilkan jumlah baris dan accuracy train. Output lengkap tetap disimpan
+    di folder run yang sama dan tidak memerlukan training ulang.
+    """
     parser = argparse.ArgumentParser(description="Evaluasi train tanpa fit ulang.")
     parser.add_argument("--run-dir", type=Path, required=True)
     metrics = evaluate_train(parser.parse_args().run_dir)

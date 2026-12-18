@@ -14,7 +14,10 @@ from src.model.random_forest import create_model
 class PipelineTests(unittest.TestCase):
     # Cek fitur angka, input dengan IP, dan fallback waktu parser ketemu URL yang formatnya rusak.
     def test_feature_schema(self):
-        """Pastikan nama dan jumlah fitur tetap sesuai kontrak, termasuk URL dengan IP atau input yang parser-nya gagal."""
+        """Kami memeriksa schema fitur, hitungan digit, query, dan hostname yang berupa IP.
+        Kami juga cek bahwa input dengan alamat yang gagal diparsing tetap menghasilkan
+        fitur teks. Nilai tes kecil ini bukan hasil eksperimen pada dataset PhiUSIIL.
+        """
         values = extract_url_features("https://example.test/a42?a=1")
         self.assertGreaterEqual(len(values), 10)
         self.assertEqual(values["digit_count"], 3)
@@ -25,7 +28,10 @@ class PipelineTests(unittest.TestCase):
     # Cek baris train/test nggak tumpang tindih, kolom fitur cocok, dan model kecil bisa bikin satu
     # prediksi per baris test.
     def test_split_train_and_predict(self):
-        """Pastikan train/test terpisah dan model bisa fit serta predict dengan fitur yang sama."""
+        """Kami menggunakan 20 baris khusus unit test untuk memeriksa pipeline.
+        Kami pastikan source_row train/test tidak tumpang tindih, urutan fitur sama,
+        dan model kecil menghasilkan satu prediksi per baris test.
+        """
         data = pd.DataFrame({"URL": [f"https://example.test/{i}" for i in range(20)], "label": [0,1]*10})
         a, b = split_data(data, .2, 42)
         self.assertTrue(a.index.intersection(b.index).empty)
@@ -37,7 +43,10 @@ class PipelineTests(unittest.TestCase):
     # Pakai label yang jawabannya kita tahu untuk memastikan precision dan recall benar-benar
     # dihitung untuk phishing.
     def test_phishing_is_positive_class(self):
-        """Pastikan precision dan recall menghitung phishing sebagai kelas positif dengan contoh label yang jawabannya sudah diketahui."""
+        """Kami mengecek bahwa label 0 dianggap kelas positif.
+        Pada input unit test ada dua phishing dan satu yang terdeteksi, jadi recall=1/2.
+        Satu prediksi phishing itu benar, jadi precision=1/1. Ini bukan metrik run asli.
+        """
         stats = summarize([0, 0, 1], [0, 1, 1])
         self.assertEqual(stats["recall_phishing"], .5)
         self.assertEqual(stats["precision_phishing"], 1)

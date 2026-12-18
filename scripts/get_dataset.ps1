@@ -1,4 +1,7 @@
-﻿# Download ZIP PhiUSIIL dari UCI, ekstrak CSV lalu cek row count dan label.
+# Kami menyiapkan CSV PhiUSIIL dari sumber resmi UCI sebelum training.
+# Kalau CSV belum ada, kami unduh ZIP dan hentikan proses bila unduhan gagal.
+# Setelah ekstraksi, validasi memastikan 134.850 legitimate + 100.945 phishing
+# = 235.795 baris. Output script ini adalah CSV siap pakai, bukan model.
 # Kalau CSV sudah ada, download dilewati dan file tetap divalidasi. Script ini nggak memulai training.
 
 $ErrorActionPreference = 'Stop'

@@ -7,7 +7,11 @@ import json
 from pathlib import Path
 
 def main():
-    """Baca subcommand dan argumen dari terminal. Mode train nerusin config ke run(); mode predict nerusin path model dan URL ke fungsi predict()."""
+    """Kami menerima perintah dari terminal dan menentukan proses yang dijalankan.
+    Mode train membaca config.yaml, lalu memberi konfigurasi dan folder hasil ke run().
+    Mode predict mengirim path model dan satu URL ke predict(), lalu mencetak label dan
+    skornya sebagai JSON. Fungsi ini tidak membuka situs dan tidak menghitung fitur sendiri.
+    """
     # Daftarin dua subcommand. `train` perlu config dan folder output; `predict` perlu path model
     # dan satu URL sebagai teks.
     cli = argparse.ArgumentParser(description="Klasifikasi defensif URL, tanpa membuka situs.")

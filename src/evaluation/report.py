@@ -22,7 +22,11 @@ METRICS = (
 
 
 def render_matrix(matrix, destination, train_rows, test_rows, *, split="test"):
-    """Gambar confusion matrix ke PNG. Baris = label asli, kolom = prediksi."""
+    """Kami menerima matriks 2 x 2, lokasi PNG, ukuran tiap split, dan nama split.
+    Kami menggambar empat jumlah yang sudah dihitung: label asli pada baris,
+    prediksi pada kolom. Urutannya legitimate (1) dulu, lalu phishing (0).
+    Fungsi ini hanya menggambar hasil, tidak menjalankan predict atau fit.
+    """
     fig = Figure(figsize=(9, 6), dpi=200, facecolor="#f7f9fc")
     FigureCanvasAgg(fig)
     ax = fig.add_axes([.28, .19, .55, .61])
@@ -55,7 +59,12 @@ def render_matrix(matrix, destination, train_rows, test_rows, *, split="test"):
 
 
 def make_report(run_dir):
-    """Baca prediksi dan metadata satu split, cek ulang metrik, lalu tulis PNG, CSV, dan Markdown."""
+    """Kami membaca metrics.json dan test_predictions.csv dari satu folder split.
+    Kami cek jumlah baris, keunikan source_row, serta label asli dan prediksi.
+    Metrik dan matriks dihitung ulang dari CSV lalu dicocokkan dengan metadata.
+    Kalau hasilnya beda, kami hentikan proses sebelum membuat laporan.
+    Kalau cocok, kami simpan PNG, ringkasan metrik CSV, dan laporan Markdown.
+    """
     folder = Path(run_dir)
     saved = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
     predictions = pd.read_csv(folder / "test_predictions.csv",
@@ -111,7 +120,10 @@ def make_report(run_dir):
 
 
 def main():
-    """CLI laporan: kasih folder satu split yang isinya metrics.json dan test_predictions.csv."""
+    """Kami membaca --run-dir dari terminal dan meneruskannya ke make_report().
+    Perintah ini membuat ulang laporan test dari data yang sudah tersimpan.
+    Kami tidak memuat model, mengulangi predict, atau menjalankan fit.
+    """
     parser = argparse.ArgumentParser(description="Buat laporan dari prediksi test yang sudah ada.")
     parser.add_argument("--run-dir", type=Path, required=True)
     args = parser.parse_args()

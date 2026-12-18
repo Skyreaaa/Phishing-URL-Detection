@@ -4,7 +4,12 @@
 from .feature_extractor import transform_urls
 
 def prepare_split(train, test):
-    """Terima train/test yang sudah dipisah. Balikin X_train dan X_test berupa tabel fitur numerik; kolom label tidak ikut masuk."""
+    """Kami menerima dua tabel yang sudah dipisahkan: train dan test.
+    Kami mengubah teks di kolom URL menjadi angka secara terpisah untuk masing-masing
+    set. Label tidak ikut diubah menjadi fitur. Kami tidak memasang scaler, mengisi
+    nilai kosong, atau menghitung statistik gabungan dari train dan test.
+    Outputnya X_train dan X_test dengan nama serta urutan 18 fitur yang sama.
+    """
     # Ekstrak fitur per URL secara terpisah. Kolom `label` nggak masuk ke fitur; train.py
     # meneruskannya secara terpisah saat `fit()` dan evaluasi.
     return transform_urls(train["URL"]), transform_urls(test["URL"])

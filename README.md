@@ -94,7 +94,7 @@ Input: `https://example.test/demo?id=12` (alamat contoh, tidak dibuka).
 
 - Host: `example.test` = 12 karakter; path: `/demo` = 5 karakter; query: `id=12` = 5 karakter. Panjang total = 8 + 12 + 5 + 1 + 5 = **31**.
 - Ada **2 digit**, **22 huruf** (rasio **22/31 ~= 0,7097**), **1 titik** di URL sekaligus di hostname, **1 tanda sama dengan**, dan **1 segmen path**. `has_query=1`, `explicit_https=1`, dan `hostname_is_ip=0`; hitungan simbol lain bernilai 0.
-- **Contoh Gini, bukan isi pohon hasil training:** node berisi 3 legitimate dan 3 phishing punya Gini `1 - (3/6)^2 - (3/6)^2 = 0,50`. Jika satu kandidat split memisahkannya menjadi (2 legitimate, 0 phishing) dan (1 legitimate, 3 phishing), Gini gabungannya `(2/6 x 0) + (4/6 x 0,375) = 0,25`. Artinya split tersebut mengurangi impurity sebesar **0,25**.
+- **Gini dari model aktual:** pada root pohon pertama, Gini sebelum split adalah **0,489352**. Setelah split `digit_count <= 0,5`, Gini tertimbang menjadi **0,348075**. Penurunannya **0,141277**. Rincian hitungannya kami taruh di docstring `create_model()` pada `src/model/random_forest.py`.
 
 ### Dari fitur ke output: jejak model yang benar-benar dijalankan
 
@@ -172,6 +172,8 @@ Untuk menghasilkan `train_predictions.csv`, `train_metrics.json`, dan `train_con
 CSV hasil berisi `source_row`, `actual_label`, dan `predicted_label` untuk setiap baris train, tanpa menyertakan URL mentah. Output disimpan di folder run lokal.
 
 ## Fungsi tiap script
+
+Kami menjelaskan input, proses, dan output langsung di fungsi terkait dalam source code.
 
 | File | Fungsi |
 |---|---|

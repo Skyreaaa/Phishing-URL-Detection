@@ -16,7 +16,17 @@ from src.evaluation.report import make_report
 from .random_forest import create_model
 
 def run(config, output):
-    """Terima config dan folder output baru. Jalankan pipeline dari CSV sampai metrik test; simpan data split, prediksi, model dan laporan untuk tiap rasio."""
+    """Kami menerima konfigurasi dan path folder hasil yang belum ada.
+    Urutannya: buka dan validasi CSV, catat hash SHA-256 untuk mengenali data sumber,
+    split per baris, lalu hitung fitur train dan test secara terpisah. Kami cek
+    jumlah baris tetap sama dan tidak ada source_row yang masuk kedua set.
+    fit() hanya menerima X_train dan label train. Setelah fit selesai, predict()
+    menghasilkan kelas setiap baris test. Label asli test baru dipakai untuk
+    menghitung metrik. Kolom probabilitas phishing dicari lewat classes_, bukan
+    dengan mengasumsikan letak kolomnya.
+    Kami menyimpan split, model, prediksi test, dan metrik, lalu membuat laporannya.
+    Evaluasi train dari model tersimpan dijalankan lewat modul train_report.
+    """
     # Ambil lokasi CSV dan jumlah baris dari config agar file yang dipakai jelas dan file parsial
     # nggak lolos.
     path = config["dataset"]["path"]
