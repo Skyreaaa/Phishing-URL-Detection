@@ -27,6 +27,18 @@ def predict(model_path, url):
     # dipercaya.
     model = joblib.load(model_path)
 
+    return predict_loaded(model, url)
+
+
+def predict_loaded(model, url, *, include_features=False):
+    """Kami memakai model yang sudah ada di memori untuk satu teks URL.
+
+    CLI tetap mengembalikan empat field lama. API juga meminta 18 nilai fitur
+    dari tabel yang benar-benar masuk ke model, tanpa menghitung ulang di frontend.
+    """
+    if not url.strip():
+        raise ValueError("URL tidak boleh kosong.")
+
     # URL diubah ke 18 fitur yang sama dengan training, termasuk nama dan urutan kolomnya.
     features = transform_urls([url])
 
@@ -36,9 +48,12 @@ def predict(model_path, url):
     
     # Ambil kolom label 0 dari `classes_` supaya angka yang ditampilkan memang untuk phishing.
     phishing_index = list(model.classes_).index(0)
-    return {
+    result = {
         "label": predicted,
         "prediction": "phishing" if predicted == 0 else "legitimate",
         "estimated_phishing_probability": float(model.predict_proba(features)[0, phishing_index]),
         "note": "Prediksi model, bukan jaminan keamanan. URL tidak dibuka.",
     }
+    if include_features:
+        result["features"] = features.to_dict(orient="records")[0]
+    return result
