@@ -2,7 +2,69 @@
 
 Kami membuat program klasifikasi URL phishing dengan Python dan scikit-learn. Model menerima **teks URL** lalu memprediksi `phishing` atau `legitimate`. URL tidak dibuka: tidak ada request HTTP, DNS lookup, atau pembacaan HTML saat inference.
 
-## Dataset
+## Model multisumber • 21 Desember 2026
+
+Kami menambah variasi URL legitimate dengan halaman dalam, misalnya portal akademik, dokumentasi, dan layanan perbankan. Pada audit PhiUSIIL, kami tidak menemukan path selain `/` di kelompok legitimate. Data dari sumber lain membantu model belajar bahwa URL yang punya path tidak otomatis phishing.
+
+| Sumber | Baris sebelum audit |
+|---|---:|
+| [PhiUSIIL — UCI](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) | 235.795 |
+| [Phishing and Legitimate URLs — Kaggle, harisudhan411](https://www.kaggle.com/datasets/harisudhan411/phishing-and-legitimate-urls) | 822.010 |
+| [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | 666.315 |
+| [ISCX-URL2016 — UNB](https://www.unb.ca/cic/datasets/url-2016.html), bagian URL benign dari [mirror daftar URL](https://github.com/gangeshbaskerr/Phishing-Website-Detection/blob/be501e8c55ccc4faf9d8fdfd44e111001a4bfea9/DataFiles/1.Benign_list_big_final.csv) | 35.378 |
+| Sampel tambahan dari indeks portal resmi | 250 |
+| Sampel tambahan dari indeks dokumentasi resmi | 913 |
+| **Total sebelum audit** | **1.760.661** |
+
+Kami memakai teks URL dan menyamakan label menjadi `0 = phishing` dan `1 = legitimate`. Dari PhreshPhish kami mengambil kolom `url` dan `label` dari 77 berkas Parquet, tanpa mengambil HTML. Kami tidak mencampur kategori spam, malware, atau defacement dari ISCX dengan label phishing.
+
+Kami mengecualikan 15.351 baris duplikat, 6 baris dari 3 URL yang labelnya bertentangan, serta 4.834 URL yang tidak valid atau melewati batas input API. Hasilnya **1.740.470 URL**: **1.392.130 train** dan **348.340 test**. Kami melakukan split sekitar 80:20 berdasarkan domain registrable, sehingga tidak ada domain yang muncul di kedua bagian. Baru setelah split, kami menghitung 18 fitur teks URL dengan fungsi yang sama untuk train, test, dan inference.
+
+### Hasil test multisumber
+
+| Metrik | Hasil |
+|---|---:|
+| Akurasi | **89,36%** |
+| Recall phishing | **85,88%** |
+| False positive rate pada URL legitimate | **7,92%** |
+
+| Label asli ↓ / Prediksi → | Phishing (`0`) | Legitimate (`1`) |
+|---|---:|---:|
+| Phishing (`0`) | 131.253 | 21.578 |
+| Legitimate (`1`) | 15.475 | 180.034 |
+
+Pada 787 URL dokumentasi resmi dari domain yang kami sisihkan, 43 URL masih salah ditandai phishing. Dalam demo lokal, model memprediksi homepage dan halaman `/gate/login` SIAKAD Widyatama sebagai legitimate. Domain tersebut tidak ikut train. Hasil ini bukan jaminan keamanan. Angka 99,52% pada bagian baseline di bawah memakai dataset dan cara split yang berbeda, jadi tidak bisa dibandingkan langsung.
+
+[Laporan eksperimen](docs/multisource-results.md) · [Metrik JSON](docs/multisource-metrics.json)
+
+### Jalankan model multisumber (Windows / PowerShell)
+
+Dari root repo, gunakan Python 3.13 dan dependensi di `requirements-lock.txt`. Artefak model disimpan lewat Git LFS; jalankan `git lfs pull` setelah clone jika file model belum terunduh. Jangan membuka file `joblib` dari sumber yang tidak dipercaya.
+
+```powershell
+git lfs pull
+py -3.13 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+& .\.venv\Scripts\python.exe -m src.api --model .\models\random-forest-multisource.joblib
+```
+
+Di PowerShell kedua:
+
+```powershell
+cd frontend
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3017
+```
+
+Buka [localhost:3017](http://127.0.0.1:3017). Status backend bisa dicek di [port 8000](http://127.0.0.1:8000/api/health). Perintah `main.py train` di bagian baseline menjalankan eksperimen PhiUSIIL, bukan training ulang model multisumber.
+
+
+
+## Baseline PhiUSIIL (12 Desember 2026)
+
+Dataset, perintah train, laporan, screenshot, dan contoh hitung di bagian berikut merujuk ke baseline PhiUSIIL; 18 atributnya juga dipakai model multisumber.
+
+### Dataset PhiUSIIL
 
 Sumber: [PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset), oleh Arvind Prasad dan Shalini Chandra (2024).
 

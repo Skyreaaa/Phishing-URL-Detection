@@ -1,0 +1,199 @@
+{
+  "raw_counts": {
+    "PhiUSIIL": 235795,
+    "Kaggle": 822010,
+    "PhreshPhish": 666315,
+    "ISCX-URL2016 benign mirror": 35378,
+    "official portal augmentation": 250,
+    "official docs augmentation": 913
+  },
+  "excluded": {
+    "same_url_same_label_duplicate_rows": 15351,
+    "distinct_urls_with_label_conflicts": 3,
+    "invalid_url_or_exceeds_api_limit": 4834
+  },
+  "train": 1392130,
+  "test": 348340,
+  "seed": 51,
+  "domain_overlap": 0,
+  "heldout_domains": [
+    "ansible.com",
+    "bca.co.id",
+    "github.com",
+    "gitlab.com",
+    "go.dev",
+    "iana.org",
+    "mozilla.org",
+    "paypal.com",
+    "python.org",
+    "ui.ac.id",
+    "unpad.ac.id",
+    "w3.org",
+    "widyatama.ac.id"
+  ],
+  "hf_revision": "eca603e0ecd4f698f8d4d226c088659e72681239",
+  "source_notes": {
+    "ISCX-URL2016": "Raw benign URL list from academic mirror only. Full feature-only mirror was not mixed into 18 lexical features. No URL in source datasets was opened."
+  },
+  "sources_selected_after_dedup": {
+    "ISCX-URL2016 benign mirror": 35378,
+    "Kaggle": 802554,
+    "PhiUSIIL": 235363,
+    "PhreshPhish": 666015,
+    "official docs augmentation": 910,
+    "official portal augmentation": 250
+  },
+  "grouped_test": {
+    "tp": 131253,
+    "fn": 21578,
+    "fp": 15475,
+    "tn": 180034,
+    "accuracy": 0.8936297869897227,
+    "phishing_recall": 0.8588113668038553,
+    "legit_fpr": 0.07915236638722514
+  },
+  "test_by_source": {
+    "PhiUSIIL": {
+      "tp": 17176,
+      "fn": 1707,
+      "fp": 893,
+      "tn": 25101,
+      "accuracy": 0.9420638634489827,
+      "phishing_recall": 0.9096012286183339,
+      "legit_fpr": 0.034354081711164115
+    },
+    "Kaggle": {
+      "tp": 65608,
+      "fn": 12015,
+      "fp": 6088,
+      "tn": 79165,
+      "accuracy": 0.888854097595717,
+      "phishing_recall": 0.8452134032438839,
+      "legit_fpr": 0.07141097673982147
+    },
+    "PhreshPhish": {
+      "tp": 48469,
+      "fn": 7856,
+      "fp": 7760,
+      "tn": 67907,
+      "accuracy": 0.8816897993817807,
+      "phishing_recall": 0.8605237461162893,
+      "legit_fpr": 0.10255461429685332
+    },
+    "ISCX-URL2016 benign mirror": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 645,
+      "tn": 7653,
+      "accuracy": 0.9222704266088214,
+      "phishing_recall": null,
+      "legit_fpr": 0.0777295733911786
+    },
+    "official portal augmentation": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 1,
+      "tn": 99,
+      "accuracy": 0.99,
+      "phishing_recall": null,
+      "legit_fpr": 0.01
+    },
+    "official docs augmentation": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 88,
+      "tn": 109,
+      "accuracy": 0.5532994923857868,
+      "phishing_recall": null,
+      "legit_fpr": 0.4467005076142132
+    }
+  },
+  "external_docs_legit": {
+    "original": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 787,
+      "tn": 0,
+      "accuracy": 0.0,
+      "phishing_recall": null,
+      "legit_fpr": 1.0
+    },
+    "v1": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 680,
+      "tn": 107,
+      "accuracy": 0.13595933926302414,
+      "phishing_recall": null,
+      "legit_fpr": 0.8640406607369758
+    },
+    "v2": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 692,
+      "tn": 95,
+      "accuracy": 0.1207115628970775,
+      "phishing_recall": null,
+      "legit_fpr": 0.8792884371029225
+    },
+    "multisource": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 43,
+      "tn": 744,
+      "accuracy": 0.9453621346886912,
+      "phishing_recall": null,
+      "legit_fpr": 0.054637865311308764
+    }
+  },
+  "widyatama": {
+    "original": [
+      {
+        "url": "https://siakad.widyatama.ac.id",
+        "label": 1,
+        "phishing_score": 0.015904686886855937
+      },
+      {
+        "url": "https://siakad.widyatama.ac.id/gate/login",
+        "label": 0,
+        "phishing_score": 1.0
+      }
+    ],
+    "v1": [
+      {
+        "url": "https://siakad.widyatama.ac.id",
+        "label": 1,
+        "phishing_score": 0.014987557336278389
+      },
+      {
+        "url": "https://siakad.widyatama.ac.id/gate/login",
+        "label": 0,
+        "phishing_score": 0.9933333333333334
+      }
+    ],
+    "v2": [
+      {
+        "url": "https://siakad.widyatama.ac.id",
+        "label": 1,
+        "phishing_score": 0.009605832699512982
+      },
+      {
+        "url": "https://siakad.widyatama.ac.id/gate/login",
+        "label": 0,
+        "phishing_score": 0.7595329995341931
+      }
+    ],
+    "multisource": [
+      {
+        "url": "https://siakad.widyatama.ac.id",
+        "label": 1,
+        "phishing_score": 0.1557654928897278
+      },
+      {
+        "url": "https://siakad.widyatama.ac.id/gate/login",
+        "label": 1,
+        "phishing_score": 0.11615728153579914
+      }
+    ]
+  }
+}
