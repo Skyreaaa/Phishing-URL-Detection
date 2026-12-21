@@ -90,11 +90,60 @@ Untuk menghitung ulang laporan dari prediksi yang sudah disimpan, tanpa fit ulan
 
 ## Contoh hitung manual
 
+### Cara pohon memilih split saat training
+
+Gini mengukur seberapa campur label di satu node. Untuk dua kelas, rumus yang kami pakai adalah `Gini = 1 − (jumlah Phishing / total)² − (jumlah Legitimate / total)²`. Jika semua label sama, Gini = 0. Jika jumlah kedua kelas sama, Gini = 0,5. Untuk membandingkan split, kami beri bobot Gini tiap cabang sesuai jumlah sampel yang masuk: `Gini split = (total kiri / total parent) × Gini kiri + (total kanan / total parent) × Gini kanan`.
+
+**Contoh ilustrasi sebelum melihat angka model.** Enam baris di bawah ini dibuat khusus untuk menjelaskan hitungan, bukan data training atau hasil model kami. Di contoh ini, pembagian dengan satu baris tetap ditampilkan agar hitungannya mudah diikuti. Model aktual memakai `min_samples_leaf=2`.
+
+| Panjang URL | Jumlah angka | Label |
+|---:|---:|---|
+| 20 | 1 | Legitimate |
+| 30 | 1 | Legitimate |
+| 40 | 1 | Phishing |
+| 70 | 1 | Phishing |
+| 80 | 0 | Legitimate |
+| 100 | 1 | Phishing |
+
+1. Sebelum split, root berisi 3 Legitimate dan 3 Phishing. `Gini root = 1 − (3/6)² − (3/6)² = 0,5`.
+2. Untuk setiap atribut yang diperiksa, pohon mengurutkan nilai unik di node itu. Tiap pasangan nilai yang bersebelahan punya satu calon batas. Misalnya, 30 dan 40 memberi `(30 + 40) / 2 = 35`. Nilai yang `<= 35` masuk kiri; sisanya kanan. Batas ini tidak harus muncul di dataset.
+3. Setiap calon batas menghasilkan komposisi label yang berbeda. `L` berarti Legitimate, `P` berarti Phishing.
+
+| Calon split | Label kiri | Label kanan | Gini split |
+|---|---|---|---:|
+| Panjang `<= 25` | 1 L | 2 L + 3 P | 0,40 |
+| **Panjang `<= 35`** | **2 L** | **1 L + 3 P** | **0,25** |
+| Panjang `<= 55` | 2 L + 1 P | 1 L + 2 P | 0,444444 |
+| Panjang `<= 75` | 2 L + 2 P | 1 L + 1 P | 0,50 |
+| Panjang `<= 90` | 3 L + 2 P | 1 P | 0,40 |
+| Jumlah angka `<= 0,5` | 1 L | 2 L + 3 P | 0,40 |
+
+- **35:** kiri `1 − (2/2)² − (0/2)² = 0`, kanan `1 − (1/4)² − (3/4)² = 0,375`. Gini split `= (2/6) × 0 + (4/6) × 0,375 = 0,25`.
+- **55:** kiri dan kanan sama-sama punya komposisi 2:1, jadi masing-masing `1 − (2/3)² − (1/3)² = 4/9`. Gini split `= (3/6) × 4/9 + (3/6) × 4/9 ≈ 0,444444`.
+- **75:** kiri dan kanan sama-sama 50:50, jadi Gini split `= (4/6) × 0,5 + (2/6) × 0,5 = 0,5`.
+
+Untuk contoh ini, batas 35 menang karena Gini split paling kecil. Penurunannya `0,5 − 0,25 = 0,25`. Setelah itu, perhitungan diulang terpisah di cabang yang masih berisi campuran label. Di cabang kanan, `jumlah angka <= 0,5` sekarang memisahkan 1 Legitimate dari 3 Phishing, sehingga Gini split menjadi 0. Jadi satu node hanya memilih satu atribut, tapi node berikutnya bisa memilih atribut lain.
+
+### Gini aktual di root pohon pertama (run 80:20)
+
+Pada model yang kami simpan, pohon pertama memakai data hasil bootstrap dari train set. Satu baris bisa terambil lebih dari sekali. Angka di tabel adalah hitungan berbobot sesuai berapa kali baris terambil, bukan jumlah URL unik.
+
+| Node | Phishing (0) | Legitimate (1) | Total berbobot | Perhitungan Gini |
+|---|---:|---:|---:|---|
+| Root | 80.554 | 108.082 | 188.636 | `1 − (80554/188636)² − (108082/188636)² ≈ 0,489352` |
+| Kiri: `digit_count <= 0.5` | 42.213 | 105.169 | 147.382 | `1 − (42213/147382)² − (105169/147382)² ≈ 0,408766` |
+| Kanan: `digit_count > 0.5` | 38.341 | 2.913 | 41.254 | `1 − (38341/41254)² − (2913/41254)² ≈ 0,131251` |
+
+`Gini split ≈ (147382/188636) × 0,408766 + (41254/188636) × 0,131251 ≈ 0,348075`.
+
+Penurunan Gini `≈ 0,489352 − 0,348075 = 0,141277`. Kami mengambil nilai dan threshold ini dari pohon yang sudah tersimpan. Angka ini menunjukkan seberapa banyak campuran label berkurang setelah split, bukan probabilitas bahwa suatu URL adalah phishing.
+
+### Dari URL ke fitur
+
 Input: `https://example.test/demo?id=12` (alamat contoh, tidak dibuka).
 
 - Host: `example.test` = 12 karakter; path: `/demo` = 5 karakter; query: `id=12` = 5 karakter. Panjang total = 8 + 12 + 5 + 1 + 5 = **31**.
 - Ada **2 digit**, **22 huruf** (rasio **22/31 ~= 0,7097**), **1 titik** di URL sekaligus di hostname, **1 tanda sama dengan**, dan **1 segmen path**. `has_query=1`, `explicit_https=1`, dan `hostname_is_ip=0`; hitungan simbol lain bernilai 0.
-- **Gini dari model aktual:** pada root pohon pertama, Gini sebelum split adalah **0,489352**. Setelah split `digit_count <= 0,5`, Gini tertimbang menjadi **0,348075**. Penurunannya **0,141277**. Rincian hitungannya kami taruh di docstring `create_model()` pada `src/model/random_forest.py`.
 
 ### Dari fitur ke output: jejak model yang benar-benar dijalankan
 
