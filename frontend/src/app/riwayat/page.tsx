@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import HistoryView from "@/components/history/HistoryView";
 
 export const metadata: Metadata = {
@@ -11,25 +11,25 @@ export const metadata: Metadata = {
 
 export default function RiwayatPage() {
   return (
-    <div className="space-y-6 py-2 sm:py-4">
+    <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-xs font-medium text-blue-700">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Data simulasi sementara</span>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/40 bg-surface-variant/75 px-3 py-1 text-xs font-medium text-primary">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Riwayat lokal &amp; simulasi</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
             Riwayat Pengecekan
           </h1>
-          <p className="max-w-2xl text-sm text-slate-600">
-            Telusuri kembali daftar contoh tautan yang pernah diperiksa, filter
+          <p className="max-w-2xl text-sm text-on-surface-variant">
+            Telusuri kembali daftar tautan yang pernah diperiksa, filter
             berdasarkan tingkat risiko, dan buka rincian indikatornya.
           </p>
         </div>
 
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors duration-120 ease-out hover:bg-primary-container"
         >
           <Plus className="h-4 w-4" />
           <span>Periksa Link Baru</span>

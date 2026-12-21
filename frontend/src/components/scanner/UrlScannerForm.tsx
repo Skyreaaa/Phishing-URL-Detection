@@ -2,30 +2,70 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Link2, Loader2, Search } from "lucide-react";
+import { AlertCircle, ArrowRight, Code2, Loader2, Search } from "lucide-react";
 import { DEMO_URLS } from "@/data/mockData";
+import { saveScanToHistory } from "@/lib/historyStorage";
 import { validateUrl } from "@/lib/urlValidator";
+import type { ScanResult } from "@/types/phishing";
 
 export default function UrlScannerForm() {
   const router = useRouter();
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const isBusy = isSubmitting || isPending;
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const result = validateUrl(urlInput);
-    if (!result.isValid || !result.normalizedUrl) {
-      setError(result.error ?? "Format URL tidak valid.");
+    const validation = validateUrl(urlInput);
+    if (!validation.isValid || !validation.normalizedUrl) {
+      setError(validation.error ?? "Format URL tidak valid.");
       return;
     }
 
-    const targetUrl = result.normalizedUrl;
+    const targetUrl = validation.normalizedUrl;
     setError(null);
-    startTransition(() => {
-      router.push(`/hasil?url=${encodeURIComponent(targetUrl)}`);
-    });
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: targetUrl }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as
+        | ScanResult
+        | { error?: string }
+        | null;
+
+      if (!response.ok || !payload || !("riskScore" in payload)) {
+        const message =
+          payload && "error" in payload && typeof payload.error === "string"
+            ? payload.error
+            : "Gagal memproses URL. Silakan coba lagi.";
+        setError(message);
+        setIsSubmitting(false);
+        return;
+      }
+
+      saveScanToHistory(payload);
+      setIsSubmitting(false);
+
+      startTransition(() => {
+        router.push(
+          `/hasil?id=${encodeURIComponent(payload.id)}&url=${encodeURIComponent(
+            payload.url
+          )}`
+        );
+      });
+    } catch {
+      setError("Koneksi ke server lokal gagal. Pastikan server masih aktif.");
+      setIsSubmitting(false);
+    }
   };
 
   const handleUseDemo = (demoUrl: string) => {
@@ -34,19 +74,19 @@ export default function UrlScannerForm() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm backdrop-blur-sm sm:p-6">
+    <div className="rounded-xl border border-outline-variant/60 bg-surface-low p-5 sm:p-6">
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <label
           htmlFor="url-scanner-input"
-          className="block text-sm font-medium text-slate-700"
+          className="block text-sm font-semibold text-on-surface"
         >
           Masukkan tautan yang ingin diperiksa
         </label>
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Link2
-              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400"
+            <Code2
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-outline"
               aria-hidden="true"
             />
             <input
@@ -60,29 +100,29 @@ export default function UrlScannerForm() {
                 setUrlInput(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Contoh: https://github.com/vercel/next.js"
-              className={`h-12 w-full rounded-xl border bg-slate-50 pr-4 pl-11 text-sm text-slate-900 transition-colors outline-none placeholder:text-slate-400 focus:bg-white ${
+              placeholder="https://github.com/vercel/next.js"
+              className={`h-11 w-full rounded-lg border bg-surface-lowest pr-4 pl-10 font-mono text-sm font-medium text-on-surface transition-colors duration-120 ease-out outline-none placeholder:text-outline ${
                 error
-                  ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
-                  : "border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  ? "border-error focus:border-error focus:ring-2 focus:ring-error-container"
+                  : "border-outline-variant/80 focus:border-primary focus:ring-2 focus:ring-primary/15"
               }`}
             />
           </div>
 
           <button
             type="submit"
-            disabled={isPending}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+            disabled={isBusy}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-on-primary transition-colors duration-120 ease-out hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isPending ? (
+            {isBusy ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Memeriksa...
+                <span>Memeriksa...</span>
               </>
             ) : (
               <>
                 <Search className="h-4 w-4" />
-                Periksa Link
+                <span>Periksa Link</span>
               </>
             )}
           </button>
@@ -91,7 +131,7 @@ export default function UrlScannerForm() {
         {error && (
           <p
             role="alert"
-            className="flex items-center gap-1.5 text-sm text-rose-600"
+            className="flex items-center gap-1.5 text-sm font-medium text-error"
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -99,23 +139,21 @@ export default function UrlScannerForm() {
         )}
       </form>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <p className="mb-2.5 text-xs font-medium tracking-wide text-slate-500 uppercase">
-          Coba contoh URL simulasi
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_URLS.map((demo) => (
-            <button
-              key={demo.label}
-              type="button"
-              onClick={() => handleUseDemo(demo.url)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-            >
-              <span>{demo.label}</span>
-              <ArrowRight className="h-3 w-3 text-slate-400" />
-            </button>
-          ))}
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-on-surface-variant">
+          Coba contoh URL simulasi:
+        </span>
+        {DEMO_URLS.map((demo) => (
+          <button
+            key={demo.label}
+            type="button"
+            onClick={() => handleUseDemo(demo.url)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/70 bg-surface-lowest px-3 py-1.5 text-xs font-medium whitespace-nowrap text-on-surface transition-colors duration-120 ease-out hover:border-primary/60 hover:bg-surface-variant/50 hover:text-primary"
+          >
+            <span>{demo.label}</span>
+            <ArrowRight className="h-3 w-3 text-outline" />
+          </button>
+        ))}
       </div>
     </div>
   );

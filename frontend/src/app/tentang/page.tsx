@@ -9,7 +9,6 @@ import {
   Link2,
   Search,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -58,17 +57,17 @@ const ARCHITECTURE_STACK = [
   {
     label: "Styling",
     value: "Tailwind CSS v4",
-    note: "Tata letak bento responsif & ringan",
+    note: "Token desain CekTautan & tonal layering",
   },
   {
-    label: "Ikon & Bahasa",
-    value: "TypeScript + Lucide React",
-    note: "Tipe data terstruktur & konsisten",
+    label: "Tipografi & Ikon",
+    value: "Sora, IBM Plex & Lucide React",
+    note: "Angka tabular & font mono untuk URL",
   },
   {
     label: "Sumber Data",
-    value: "Simulasi Lokal (mockData.ts)",
-    note: "Siap diganti REST API backend / model",
+    value: "Simulasi Lokal + API Route",
+    note: "Siap disambungkan ke model AI backend",
   },
 ];
 
@@ -94,22 +93,18 @@ const API_CONTRACT_EXAMPLE = `{
 
 export default function TentangPage() {
   return (
-    <div className="space-y-8 py-2 sm:py-4">
+    <div className="space-y-10">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-linear-to-br from-white via-white to-indigo-50/60 p-6 shadow-sm sm:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-indigo-300/20 blur-3xl"
-        />
-        <div className="relative max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/90 px-3 py-1 text-xs font-medium text-blue-700">
-            <Sparkles className="h-3.5 w-3.5" />
+      <section className="rounded-2xl border border-outline-variant/60 bg-surface-lowest p-6 sm:p-10">
+        <div className="max-w-2xl space-y-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/40 bg-surface-variant/75 px-3 py-1 text-xs font-medium text-primary">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Dokumentasi Singkat Proyek</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-on-surface sm:text-4xl">
             Tentang PhishGuard
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+          <p className="text-sm leading-relaxed text-on-surface-variant sm:text-base">
             PhishGuard adalah antarmuka web modern untuk membantu memeriksa dan
             memvisualisasikan risiko tautan phishing. Seluruh logika tampilan
             dipisahkan dari sumber data agar integrasi model klasifikasi bisa
@@ -121,10 +116,10 @@ export default function TentangPage() {
       {/* Alur Sistem */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-on-surface">
             Alur Kerja Sistem
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-on-surface-variant">
             Tahapan dari tautan dimasukkan hingga ditampilkan sebagai laporan
             risiko.
           </p>
@@ -136,20 +131,20 @@ export default function TentangPage() {
             return (
               <article
                 key={item.step}
-                className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs"
+                className="rounded-xl border border-outline-variant/60 bg-surface-lowest p-5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200/70 ring-inset">
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-variant text-primary">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-xs font-bold text-slate-400">
+                  <span className="font-mono text-xs font-medium text-outline tabular-nums">
                     {item.step}
                   </span>
                 </div>
-                <h3 className="mt-4 text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
+                <h3 className="mt-4 text-sm font-semibold text-on-surface sm:text-base">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p className="mt-1.5 text-xs leading-relaxed text-on-surface-variant sm:text-sm">
                   {item.description}
                 </p>
               </article>
@@ -158,78 +153,84 @@ export default function TentangPage() {
         </div>
       </section>
 
-      {/* Stack + Kontrak Data */}
+      {/* Stack + Kontrak JSON */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-2">
+        <div className="space-y-4 rounded-xl border border-outline-variant/60 bg-surface-lowest p-6 lg:col-span-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <Database className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container text-primary">
+              <Database className="h-4 w-4" aria-hidden="true" />
             </span>
-            <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+            <h2 className="font-display text-base font-semibold tracking-tight text-on-surface sm:text-lg">
               Fondasi Teknis
             </h2>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-outline-variant/40">
             {ARCHITECTURE_STACK.map((row) => (
               <div key={row.label} className="py-3 first:pt-1 last:pb-0">
-                <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                <p className="text-[11px] font-semibold tracking-wider text-outline uppercase">
                   {row.label}
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                <p className="mt-0.5 text-sm font-semibold text-on-surface">
                   {row.value}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">{row.note}</p>
+                <p className="mt-0.5 text-xs text-on-surface-variant">
+                  {row.note}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-outline-variant/40 pt-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-600">
+              <span className="font-medium text-on-surface-variant">
                 Status Koneksi Model
               </span>
-              <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-800">
+              <span className="rounded-full bg-warning-container px-2.5 py-1 font-semibold text-on-warning-container">
                 Menunggu Data Riil
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-5 rounded-3xl bg-slate-950 p-6 text-white shadow-lg lg:col-span-3">
+        <div className="flex flex-col justify-between gap-5 rounded-xl border border-inverse-surface bg-inverse-surface p-6 text-inverse-on-surface lg:col-span-3">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/20 text-blue-300">
-                <Code2 className="h-4 w-4" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-inverse-primary/20 text-inverse-primary">
+                <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h2 className="text-base font-semibold tracking-tight sm:text-lg">
+              <h2 className="font-display text-base font-semibold tracking-tight sm:text-lg">
                 Format Respons JSON untuk Integrasi Model
               </h2>
             </div>
-            <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
-              Sesuai tipe <code className="font-mono text-blue-300">ScanResult</code>{" "}
-              di <code className="font-mono text-slate-200">src/types/phishing.ts</code>.
-              Saat backend atau model klasifikasi siap, cukup kembalikan struktur
-              ini agar seluruh UI langsung menampilkan data asli.
+            <p className="text-xs leading-relaxed text-inverse-on-surface/75 sm:text-sm">
+              Sesuai tipe{" "}
+              <code className="font-mono text-inverse-primary">ScanResult</code>{" "}
+              di{" "}
+              <code className="font-mono text-inverse-on-surface">
+                src/types/phishing.ts
+              </code>
+              . Saat backend atau model klasifikasi siap, cukup kembalikan
+              struktur ini agar seluruh UI langsung menampilkan data asli.
             </p>
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-slate-900/90 p-4">
-              <pre className="font-mono text-xs leading-relaxed text-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-inverse-on-surface/10 bg-on-surface p-4">
+              <pre className="font-mono text-xs leading-relaxed text-inverse-on-surface">
                 <code>{API_CONTRACT_EXAMPLE}</code>
               </pre>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center gap-3 border-t border-inverse-on-surface/15 pt-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-inverse-primary px-4 py-2.5 text-sm font-semibold text-on-inverse-primary transition-opacity duration-120 ease-out hover:opacity-90"
             >
               <Search className="h-4 w-4" />
               <span>Coba Scanner</span>
             </Link>
             <Link
               href="/edukasi"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+              className="inline-flex items-center gap-2 rounded-lg bg-inverse-on-surface/10 px-4 py-2.5 text-sm font-medium text-inverse-on-surface transition-colors duration-120 ease-out hover:bg-inverse-on-surface/15"
             >
               <span>Baca Panduan Phishing</span>
               <ArrowRight className="h-4 w-4" />

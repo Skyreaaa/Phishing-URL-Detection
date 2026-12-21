@@ -11,6 +11,7 @@ const STATUS_STYLES: Record<
   PhishingStatus,
   {
     label: string;
+    shortLabel: string;
     wrapper: string;
     dot: string;
     icon: typeof ShieldCheck;
@@ -18,20 +19,23 @@ const STATUS_STYLES: Record<
 > = {
   aman: {
     label: "Aman",
-    wrapper: "border-emerald-200/80 bg-emerald-50 text-emerald-700",
-    dot: "bg-emerald-500",
+    shortLabel: "Aman",
+    wrapper: "border-safe/25 bg-safe-container text-on-safe-container",
+    dot: "bg-safe",
     icon: ShieldCheck,
   },
   mencurigakan: {
     label: "Mencurigakan",
-    wrapper: "border-amber-200/80 bg-amber-50 text-amber-800",
-    dot: "bg-amber-500",
+    shortLabel: "Mencurigakan",
+    wrapper: "border-warning/25 bg-warning-container text-on-warning-container",
+    dot: "bg-warning",
     icon: AlertTriangle,
   },
   phishing: {
-    label: "Phishing",
-    wrapper: "border-rose-200/80 bg-rose-50 text-rose-700",
-    dot: "bg-rose-500",
+    label: "Berbahaya (Phishing)",
+    shortLabel: "Phishing",
+    wrapper: "border-error/25 bg-error-container text-on-error-container",
+    dot: "bg-error",
     icon: ShieldAlert,
   },
 };
@@ -49,23 +53,20 @@ export default function StatusBadge({
 }: StatusBadgeProps) {
   const config = STATUS_STYLES[status];
   const Icon = config.icon;
+  const label = size === "sm" ? config.shortLabel : config.label;
 
   return (
     <span
       className={`inline-flex items-center rounded-full border font-semibold tracking-tight ${SIZE_CLASSES[size]} ${config.wrapper}`}
     >
       {showDot && (
-        <span className="relative flex h-2 w-2" aria-hidden="true">
-          <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${config.dot}`}
-          />
-          <span
-            className={`relative inline-flex h-2 w-2 rounded-full ${config.dot}`}
-          />
-        </span>
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 rounded-full ${config.dot}`}
+        />
       )}
       <Icon className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
-      <span>{config.label}</span>
+      <span>{label}</span>
     </span>
   );
 }

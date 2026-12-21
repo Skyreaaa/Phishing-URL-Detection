@@ -20,25 +20,25 @@ const METER_THEME: Record<
   }
 > = {
   aman: {
-    stroke: "stroke-emerald-500",
-    track: "stroke-emerald-100",
-    text: "text-emerald-700",
+    stroke: "stroke-safe",
+    track: "stroke-safe-container",
+    text: "text-safe",
     caption: "Risiko Rendah",
-    pill: "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20",
+    pill: "bg-safe-container text-on-safe-container",
   },
   mencurigakan: {
-    stroke: "stroke-amber-500",
-    track: "stroke-amber-100",
-    text: "text-amber-700",
+    stroke: "stroke-warning",
+    track: "stroke-warning-container",
+    text: "text-warning",
     caption: "Risiko Sedang",
-    pill: "bg-amber-500/10 text-amber-800 ring-amber-500/20",
+    pill: "bg-warning-container text-on-warning-container",
   },
   phishing: {
-    stroke: "stroke-rose-500",
-    track: "stroke-rose-100",
-    text: "text-rose-700",
+    stroke: "stroke-error",
+    track: "stroke-error-container",
+    text: "text-error",
     caption: "Risiko Tinggi",
-    pill: "bg-rose-500/10 text-rose-700 ring-rose-500/20",
+    pill: "bg-error-container text-on-error-container",
   },
 };
 
@@ -53,7 +53,7 @@ export default function RiskMeter({
   useEffect(() => {
     const timer = setTimeout(() => {
       setAnimatedScore(clampedScore);
-    }, 60);
+    }, 40);
     return () => clearTimeout(timer);
   }, [clampedScore]);
 
@@ -92,30 +92,30 @@ export default function RiskMeter({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
-            className={`${theme.stroke} transition-[stroke-dashoffset] duration-700 ease-out`}
+            className={`${theme.stroke} transition-[stroke-dashoffset] duration-300 ease-out`}
           />
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-medium tracking-wider text-slate-500 uppercase">
+          <span className="text-[11px] font-medium tracking-wider text-on-surface-variant uppercase">
             Skor Risiko
           </span>
           <div className="mt-0.5 flex items-baseline gap-0.5">
             <span
-              className={`text-4xl font-bold tracking-tight tabular-nums ${theme.text}`}
+              className={`font-display text-4xl font-bold tracking-tight tabular-nums ${theme.text}`}
             >
               {clampedScore}
             </span>
-            <span className="text-sm font-medium text-slate-400">/100</span>
+            <span className="text-sm font-medium text-outline">/100</span>
           </div>
-          <span className="mt-1 text-xs font-medium text-slate-600">
+          <span className="mt-1 text-xs font-medium text-on-surface-variant">
             {theme.caption}
           </span>
         </div>
       </div>
 
       <span
-        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${theme.pill}`}
+        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${theme.pill}`}
       >
         Keyakinan model {confidence}%
       </span>
