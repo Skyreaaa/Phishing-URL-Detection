@@ -82,74 +82,41 @@ npm run dev -- --hostname 127.0.0.1 --port 3017
 
 Buka [web lokal di port 3017](http://127.0.0.1:3017). [Health check API](http://127.0.0.1:8000/api/health) hanya memeriksa kesiapan backend, bukan versi model. Kami selalu menuliskan `--model` agar backend tidak memakai baseline. Perintah `main.py train` di repo ini masih untuk baseline PhiUSIIL, bukan untuk train ulang model multisumber.
 
-## Contoh hitung manual: dari training sampai prediksi
+## Contoh hitung manual: pilih split dengan Gini
 
-Angka ini kami ambil dari artefak `models/random-forest-multisource.joblib` yang benar-benar dijalankan.
+Kami memakai **6 baris contoh buatan** dengan 2 atribut: panjang URL dan jumlah angka. **L** = legitimate, **P** = phishing. Ini contoh perhitungan, bukan data train model asli.
 
-### 1. Training: hitung Gini di root pohon pertama
+| Panjang URL | Jumlah angka | Label |
+|---:|---:|:---|
+| 20 | 1 | L |
+| 30 | 1 | L |
+| 40 | 1 | P |
+| 70 | 1 | P |
+| 80 | 0 | L |
+| 100 | 1 | P |
 
-Saat membangun pohon, model membandingkan beberapa fitur dan kandidat threshold di tiap node. Pada fitur numerik, kandidat threshold bisa berasal dari titik tengah dua nilai berurutan yang berbeda. Untuk memisahkan hostname dengan **3 titik atau kurang** dari yang punya **4 titik atau lebih**, titik tengahnya adalah `(3 + 4) / 2 = 3,5`. Ini bukan rata-rata seluruh nilai fitur. Model memilih split dengan penurunan Gini tertimbang terbesar di antara kandidat valid yang diperiksa pada node itu.
+### 1. Bandingkan dua calon split di root
 
-Di model aktual, pohon pertama memakai `hostname_dot_count <= 3,5` di root. Angka di tabel adalah **jumlah berbobot di pohon pertama**, bukan jumlah URL unik. Angkanya dipengaruhi oleh sampel yang bisa terambil berulang saat bootstrap dan oleh bobot yang kami berikan saat fit.
+Awalnya ada **3 L dan 3 P**, jadi Gini awal = `1 − (3/6)² − (3/6)² = 0,50`.
 
-| Node | Phishing (0) | Legitimate (1) | Total bobot | Gini |
-|---|---:|---:|---:|---:|
-| Root | 618.584 | 773.546 | 1.392.130 | 0,493805 |
-| Kiri: 3,5 atau kurang | 581.181 | 766.743 | 1.347.924 | 0,490524 |
-| Kanan: lebih dari 3,5 | 37.403 | 6.803 | 44.206 | 0,260420 |
+| Calon split | Cabang kiri | Cabang kanan | Gini tertimbang setelah split |
+|---|---|---|---|
+| **Panjang URL ≤ 35**. Titik tengah dari `(30 + 40) / 2`. | **2 L, 0 P**. Gini = **0** karena hanya ada satu kelas. | **1 L, 3 P**. Gini = `1 − (1/4)² − (3/4)² = 0,375`. | **`(2/6 × 0) + (4/6 × 0,375) = 0,25`** |
+| **Jumlah angka ≤ 0,5**. Titik tengah dari `(0 + 1) / 2`. | **1 L, 0 P**. Gini = **0**. | **2 L, 3 P**. Gini = `1 − (2/5)² − (3/5)² = 0,48`. | **`(1/6 × 0) + (5/6 × 0,48) = 0,40`** |
 
-- Gini root: `1 − (618.584 / 1.392.130)² − (773.546 / 1.392.130)² ≈ 0,493805`.
-- Gini kiri: `1 − (581.181 / 1.347.924)² − (766.743 / 1.347.924)² ≈ 0,490524`.
-- Gini kanan: `1 − (37.403 / 44.206)² − (6.803 / 44.206)² ≈ 0,260420`.
-- Gini setelah split: `(1.347.924 / 1.392.130 × 0,490524) + (44.206 / 1.392.130 × 0,260420) ≈ 0,483217`.
-- Penurunan Gini: sekitar **0,010587**, dihitung dari nilai sebelum dibulatkan. Kami menimbang setiap cabang sesuai total bobotnya, bukan mengambil rata-rata biasa.
+**Panjang URL ≤ 35** menang karena Gini tertimbangnya paling kecil. Kalau kami cek semua titik tengah untuk panjang URL, hasilnya: **25 → 0,40**, **35 → 0,25**, **55 → sekitar 0,44**, **75 → 0,50**, dan **90 → 0,40**.
 
-### 2. Prediksi: ubah input menjadi 18 fitur
+Setelah split di **35**, cabang kiri bisa berhenti karena datanya sudah satu kelas. Cabang kanan masih bercampur, jadi pohon bisa mencoba split lagi jika ada kandidat yang valid. Dengan aturan model asli `min_samples_leaf=2`, kandidat yang menyisakan satu baris di salah satu cabang tidak boleh dipilih. Kami tetap menghitungnya di tabel untuk menunjukkan cara membandingkan Gini.
 
-**Input:** `https://example.test/demo?id=12`. Ini alamat contoh untuk menghitung fitur, bukan situs phishing yang kami buka atau verifikasi.
+### 2. Ikuti split dari input sampai output
 
-| Fitur | Nilai dan cara menghitung |
-|---|---|
-| `url_length` | `8 + 12 + 5 + 1 + 5 = 31`: skema, hostname, path, tanda ?, dan isi query. |
-| `hostname_length`, `path_length`, `query_length` | `12`, `5`, `5`: hostname `example.test`, path `/demo`, dan query `id=12`. |
-| `digit_count`, `letter_ratio` | `2` digit (1 dan 2) dan `22 / 31 = 0,709677` untuk rasio huruf (dibulatkan). |
-| `dot_count`, `hostname_dot_count` | `1` dan `1`; titik yang sama ada di hostname. |
-| `equals_count`, `path_segments` | `1` tanda sama dengan dan `1` segmen, yaitu `demo`. |
-| `hyphen_count`, `underscore_count`, `at_count`, `percent_count`, `ampersand_count` | Semuanya `0`; karakter yang dihitung oleh kelima fitur tersebut tidak ada. |
-| `has_query`, `explicit_https`, `hostname_is_ip` | `1`, `1`, `0`: query ada, URL diawali HTTPS, dan hostname bukan alamat IP. |
+Input `https://example.test/demo?id=12` panjangnya **31 karakter** dan punya **2 digit**. Pada pohon contoh, **31 ≤ 35** jadi input masuk ke kiri. Di ujung kiri ada **2 L dan 0 P**, sehingga pohon itu memberi skor **100% legitimate** dan **0% phishing**. Gini tidak dihitung ulang saat prediksi.
 
-### 3. Ikuti threshold dan gabungkan output 100 pohon
+Random Forest menggabungkan skor dari beberapa pohon. Misalnya skor phishing dari empat pohon simulasi adalah **0%, 50%, 25%, dan 25%**. Rata-ratanya **`(0% + 50% + 25% + 25%) / 4 = 25%`**. Skor legitimate **75%**, jadi output simulasi adalah **legitimate (label 1)**.
 
-Saat prediksi kami **tidak menghitung Gini ulang**. Di pohon pertama, `hostname_dot_count=1` memenuhi `1 <= 3,5`, jadi masuk ke kiri. Lalu `path_segments=1` memenuhi `1 <= 1,5`, jadi masuk ke kiri lagi. Setelah 16 keputusan, input sampai di **leaf 2937**.
+### Output aktual model multisumber
 
-<details>
-<summary>Jalur lengkap pohon pertama (angka dibulatkan untuk tampilan)</summary>
-
-| Node | Kondisi | Nilai input | Cabang |
-|---|---|---:|---|
-| 0 | `hostname_dot_count <= 3,5` | 1 | Kiri |
-| 1 | `path_segments <= 1,5` | 1 | Kiri |
-| 2 | `hostname_length <= 24,5` | 12 | Kiri |
-| 3 | `hyphen_count <= 2,5` | 0 | Kiri |
-| 4 | `letter_ratio <= 0,735741` | 0,709677 | Kiri |
-| 5 | `digit_count <= 0,5` | 2 | Kanan |
-| 617 | `has_query <= 0,5` | 1 | Kanan |
-| 2687 | `hostname_dot_count <= 1,5` | 1 | Kiri |
-| 2688 | `digit_count <= 31,5` | 2 | Kiri |
-| 2689 | `equals_count <= 0,5` | 1 | Kanan |
-| 2741 | `explicit_https <= 0,5` | 1 | Kanan |
-| 2929 | `url_length <= 82,5` | 31 | Kiri |
-| 2930 | `letter_ratio <= 0,658814` | 0,709677 | Kanan |
-| 2932 | `letter_ratio <= 0,659333` | 0,709677 | Kanan |
-| 2934 | `digit_count <= 2,5` | 2 | Kiri |
-| 2935 | `hostname_length <= 7,5` | 12 | Kanan |
-
-</details>
-
-- **Pohon pertama:** leaf punya total bobot 390, semuanya dari kelas phishing. Skor phishing = `390 / 390 = 1`; skor legitimate = `0 / 390 = 0`.
-- **Random Forest:** kami menjumlahkan skor per kelas dari 100 pohon, lalu membagi masing-masing dengan 100. Total skor phishing **91,435141** menghasilkan **91,44%**. Total skor legitimate **8,564859** menghasilkan **8,56%**. Karena skor phishing lebih tinggi, output model adalah **label `0`**. Skor ini prediksi model dari teks, bukan bukti bahwa alamat contoh itu phishing.
-
-### Output aktual dari CLI
+Model asli memakai **18 fitur dan 100 pohon**, bukan tabel simulasi di atas. Untuk URL contoh yang sama, output aktualnya adalah **phishing (label 0)** dengan skor **91,44%**. Itu prediksi dari teks URL, bukan bukti bahwa alamat contoh ini phishing.
 
 ```json
 {
