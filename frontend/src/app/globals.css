@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Palet Utama & Sekunder (Terang) */
+  --ct-primary: #005454;
+  --ct-primary-container: #0d6e6e;
+  --ct-on-primary: #ffffff;
+  --ct-on-primary-container: #9dedec;
+
+  --ct-secondary: #a23f0f;
+  --ct-on-secondary: #ffffff;
+  --ct-secondary-container: #fe8450;
+  --ct-on-secondary-container: #6c2400;
+
+  /* Status Semantik Keamanan (Terang) */
+  --ct-safe: #156f44;
+  --ct-on-safe: #ffffff;
+  --ct-safe-container: #d8f5e5;
+  --ct-on-safe-container: #0a4629;
+
+  --ct-warning: #9a5b00;
+  --ct-on-warning: #ffffff;
+  --ct-warning-container: #fff0d1;
+  --ct-on-warning-container: #5e3600;
+
+  --ct-error: #ba1a1a;
+  --ct-on-error: #ffffff;
+  --ct-error-container: #ffdad6;
+  --ct-on-error-container: #93000a;
+
+  /* Surface Tiers & Outline (Terang) */
+  --ct-surface: #f7faf9;
+  --ct-surface-lowest: #ffffff;
+  --ct-surface-low: #f1f4f3;
+  --ct-surface-container: #ebeeee;
+  --ct-surface-high: #e6e9e8;
+  --ct-surface-highest: #e0e3e2;
+  --ct-surface-variant: #dae5e4;
+
+  --ct-on-surface: #181c1c;
+  --ct-on-surface-variant: #3e4948;
+  --ct-outline: #6e7979;
+  --ct-outline-variant: #bec9c8;
+
+  /* Inverse Surface (Terang) */
+  --ct-inverse-surface: #2d3131;
+  --ct-inverse-on-surface: #eef1f0;
+  --ct-inverse-primary: #84d4d3;
+  --ct-on-inverse-primary: #003737;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Palet Utama & Sekunder (Gelap) */
+  --ct-primary: #84d4d3;
+  --ct-primary-container: #0d6e6e;
+  --ct-on-primary: #003737;
+  --ct-on-primary-container: #9dedec;
+
+  --ct-secondary: #ffb598;
+  --ct-on-secondary: #591c00;
+  --ct-secondary-container: #953604;
+  --ct-on-secondary-container: #ffba9f;
+
+  /* Status Semantik Keamanan (Gelap) */
+  --ct-safe: #7adca5;
+  --ct-on-safe: #00391f;
+  --ct-safe-container: #0d4a2d;
+  --ct-on-safe-container: #c7f7db;
+
+  --ct-warning: #f5bd65;
+  --ct-on-warning: #472600;
+  --ct-warning-container: #5e3600;
+  --ct-on-warning-container: #ffe3b3;
+
+  --ct-error: #ffb4ab;
+  --ct-on-error: #690005;
+  --ct-error-container: #93000a;
+  --ct-on-error-container: #ffdad6;
+
+  /* Surface Tiers & Outline (Gelap) */
+  --ct-surface: #101414;
+  --ct-surface-lowest: #0b0f0f;
+  --ct-surface-low: #181c1c;
+  --ct-surface-container: #1c2020;
+  --ct-surface-high: #272b2b;
+  --ct-surface-highest: #313635;
+  --ct-surface-variant: #3e4948;
+
+  --ct-on-surface: #e0e3e2;
+  --ct-on-surface-variant: #bec9c8;
+  --ct-outline: #889392;
+  --ct-outline-variant: #3e4948;
+
+  /* Inverse Surface (Gelap) */
+  --ct-inverse-surface: #e0e3e2;
+  --ct-inverse-on-surface: #2d3131;
+  --ct-inverse-primary: #016a6a;
+  --ct-on-inverse-primary: #ffffff;
+}
+
+@theme inline {
+  /* Palet Utama & Sekunder */
+  --color-primary: var(--ct-primary);
+  --color-primary-container: var(--ct-primary-container);
+  --color-on-primary: var(--ct-on-primary);
+  --color-on-primary-container: var(--ct-on-primary-container);
+
+  --color-secondary: var(--ct-secondary);
+  --color-on-secondary: var(--ct-on-secondary);
+  --color-secondary-container: var(--ct-secondary-container);
+  --color-on-secondary-container: var(--ct-on-secondary-container);
+
+  /* Status Semantik Keamanan */
+  --color-safe: var(--ct-safe);
+  --color-on-safe: var(--ct-on-safe);
+  --color-safe-container: var(--ct-safe-container);
+  --color-on-safe-container: var(--ct-on-safe-container);
+
+  --color-warning: var(--ct-warning);
+  --color-on-warning: var(--ct-on-warning);
+  --color-warning-container: var(--ct-warning-container);
+  --color-on-warning-container: var(--ct-on-warning-container);
+
+  --color-error: var(--ct-error);
+  --color-on-error: var(--ct-on-error);
+  --color-error-container: var(--ct-error-container);
+  --color-on-error-container: var(--ct-on-error-container);
+
+  /* Surface Tiers & Outline */
+  --color-surface: var(--ct-surface);
+  --color-surface-lowest: var(--ct-surface-lowest);
+  --color-surface-low: var(--ct-surface-low);
+  --color-surface-container: var(--ct-surface-container);
+  --color-surface-high: var(--ct-surface-high);
+  --color-surface-highest: var(--ct-surface-highest);
+  --color-surface-variant: var(--ct-surface-variant);
+
+  --color-on-surface: var(--ct-on-surface);
+  --color-on-surface-variant: var(--ct-on-surface-variant);
+  --color-outline: var(--ct-outline);
+  --color-outline-variant: var(--ct-outline-variant);
+
+  /* Inverse Surface */
+  --color-inverse-surface: var(--ct-inverse-surface);
+  --color-inverse-on-surface: var(--ct-inverse-on-surface);
+  --color-inverse-primary: var(--ct-inverse-primary);
+  --color-on-inverse-primary: var(--ct-on-inverse-primary);
+
+  /* Tipografi */
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 3rem;
+  --text-display-lg--letter-spacing: -0.0125em;
+
+  --text-display-mobile: 1.875rem;
+  --text-display-mobile--line-height: 2.25rem;
+  --text-display-mobile--letter-spacing: -0.008em;
+}
+
+body {
+  background-color: var(--ct-surface);
+  color: var(--ct-on-surface);
+}
