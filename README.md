@@ -1,85 +1,31 @@
 # UAS AI: Deteksi URL Phishing dengan Random Forest
 
-Kami membuat program klasifikasi URL phishing dengan Python dan scikit-learn. Model menerima **teks URL** lalu memprediksi `phishing` atau `legitimate`. URL tidak dibuka: tidak ada request HTTP, DNS lookup, atau pembacaan HTML saat inference.
+Kami membuat program yang menerima **teks URL** lalu memprediksi dua kelas: `0 = phishing` atau `1 = legitimate`. Model tidak membuka alamat tersebut, melakukan DNS lookup, atau memeriksa HTML. Hasil prediksi bukan jaminan keamanan situs.
 
-## Model multisumber • 21 Desember 2026
+README ini membahas **model Random Forest multisumber**. Eksperimen PhiUSIIL lama tetap tersedia di [arsip baseline](https://github.com/Skyreaaa/Phishing-URL-Detection/blob/8bed05c/README.md). Eksperimen tersebut memakai data dan cara split yang berbeda.
 
-Kami menambah variasi URL legitimate dengan halaman dalam, misalnya portal akademik, dokumentasi, dan layanan perbankan. Pada audit PhiUSIIL, kami tidak menemukan path selain `/` di kelompok legitimate. Data dari sumber lain membantu model belajar bahwa URL yang punya path tidak otomatis phishing.
+## Dataset dan alasan pemilihan
 
-| Sumber | Baris sebelum audit |
-|---|---:|
-| [PhiUSIIL — UCI](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) | 235.795 |
-| [Phishing and Legitimate URLs — Kaggle, harisudhan411](https://www.kaggle.com/datasets/harisudhan411/phishing-and-legitimate-urls) | 822.010 |
-| [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | 666.315 |
-| [ISCX-URL2016 — UNB](https://www.unb.ca/cic/datasets/url-2016.html), bagian URL benign dari [mirror daftar URL](https://github.com/gangeshbaskerr/Phishing-Website-Detection/blob/be501e8c55ccc4faf9d8fdfd44e111001a4bfea9/DataFiles/1.Benign_list_big_final.csv) | 35.378 |
-| Sampel tambahan dari indeks portal resmi | 250 |
-| Sampel tambahan dari indeks dokumentasi resmi | 913 |
-| **Total sebelum audit** | **1.760.661** |
+Kami memilih data yang punya URL mentah dan label, supaya fitur yang dipakai saat train juga bisa dihitung dari satu input baru. Pada audit PhiUSIIL, URL legitimate hanya punya path kosong atau `/`. Kami menambahkan data dari beberapa sumber yang mencakup lebih banyak halaman dalam, termasuk portal resmi dan dokumentasi, agar keberadaan path tidak terlalu dominan saat model membedakan kelas.
 
-Kami memakai teks URL dan menyamakan label menjadi `0 = phishing` dan `1 = legitimate`. Dari PhreshPhish kami mengambil kolom `url` dan `label` dari 77 berkas Parquet, tanpa mengambil HTML. Kami tidak mencampur kategori spam, malware, atau defacement dari ISCX dengan label phishing.
-
-Kami mengecualikan 15.351 baris duplikat, 6 baris dari 3 URL yang labelnya bertentangan, serta 4.834 URL yang tidak valid atau melewati batas input API. Hasilnya **1.740.470 URL**: **1.392.130 train** dan **348.340 test**. Kami melakukan split sekitar 80:20 berdasarkan domain registrable, sehingga tidak ada domain yang muncul di kedua bagian. Baru setelah split, kami menghitung 18 fitur teks URL dengan fungsi yang sama untuk train, test, dan inference.
-
-### Hasil test multisumber
-
-| Metrik | Hasil |
-|---|---:|
-| Akurasi | **89,36%** |
-| Recall phishing | **85,88%** |
-| False positive rate pada URL legitimate | **7,92%** |
-
-| Label asli ↓ / Prediksi → | Phishing (`0`) | Legitimate (`1`) |
+| Sumber | Baris sebelum audit | Baris setelah audit |
 |---|---:|---:|
-| Phishing (`0`) | 131.253 | 21.578 |
-| Legitimate (`1`) | 15.475 | 180.034 |
+| [PhiUSIIL — UCI](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) | 235.795 | 235.363 |
+| [Phishing and Legitimate URLs — Kaggle, harisudhan411](https://www.kaggle.com/datasets/harisudhan411/phishing-and-legitimate-urls) | 822.010 | 802.554 |
+| [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | 666.315 | 666.015 |
+| [ISCX-URL2016 — UNB](https://www.unb.ca/cic/datasets/url-2016.html), bagian URL benign dari [mirror daftar URL](https://github.com/gangeshbaskerr/Phishing-Website-Detection/blob/be501e8c55ccc4faf9d8fdfd44e111001a4bfea9/DataFiles/1.Benign_list_big_final.csv) | 35.378 | 35.378 |
+| Sampel tambahan dari indeks portal resmi | 250 | 250 |
+| Sampel tambahan dari indeks dokumentasi resmi | 913 | 910 |
+| **Total sebelum audit** | **1.760.661** | **1.740.470** |
 
-Pada 787 URL dokumentasi resmi dari domain yang kami sisihkan, 43 URL masih salah ditandai phishing. Dalam demo lokal, model memprediksi homepage dan halaman `/gate/login` SIAKAD Widyatama sebagai legitimate. Domain tersebut tidak ikut train. Hasil ini bukan jaminan keamanan. Angka 99,52% pada bagian baseline di bawah memakai dataset dan cara split yang berbeda, jadi tidak bisa dibandingkan langsung.
+Kami menyamakan label menjadi `0 = phishing` dan `1 = legitimate`. Dari 77 berkas Parquet PhreshPhish, kami hanya mengambil kolom URL dan label. Dari ISCX-URL2016, kami memakai daftar URL benign, bukan kategori malware, spam, atau defacement.
 
-[Laporan eksperimen](docs/multisource-results.md) · [Metrik JSON](docs/multisource-metrics.json)
+## Audit, split, dan preprocessing
 
-### Jalankan model multisumber (Windows / PowerShell)
-
-Dari root repo, gunakan Python 3.13 dan dependensi di `requirements-lock.txt`. Artefak model disimpan lewat Git LFS; jalankan `git lfs pull` setelah clone jika file model belum terunduh. Jangan membuka file `joblib` dari sumber yang tidak dipercaya.
-
-```powershell
-git lfs pull
-py -3.13 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-& .\.venv\Scripts\python.exe -m src.api --model .\models\random-forest-multisource.joblib
-```
-
-Di PowerShell kedua:
-
-```powershell
-cd frontend
-npm ci
-npm run dev -- --hostname 127.0.0.1 --port 3017
-```
-
-Buka [localhost:3017](http://127.0.0.1:3017). Status backend bisa dicek di [port 8000](http://127.0.0.1:8000/api/health). Perintah `main.py train` di bagian baseline menjalankan eksperimen PhiUSIIL, bukan training ulang model multisumber.
-
-
-
-## Baseline PhiUSIIL (12 Desember 2026)
-
-Dataset, perintah train, laporan, screenshot, dan contoh hitung di bagian berikut merujuk ke baseline PhiUSIIL; 18 atributnya juga dipakai model multisumber.
-
-### Dataset PhiUSIIL
-
-Sumber: [PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset), oleh Arvind Prasad dan Shalini Chandra (2024).
-
-| Label asli | Arti | Jumlah |
-|---|---|---:|
-| `0` | Phishing | 100.945 |
-| `1` | Legitimate | 134.850 |
-| | **Total** | **235.795** |
-
-Dataset sumber mencantumkan 54 fitur. Kami hanya membaca kolom `URL` sebagai input mentah dan `label` sebagai target, lalu menghitung sendiri 18 fitur dari teks URL. Satu baris mewakili satu contoh URL. Kami menyimpan CSV di `data/raw/uci/PhiUSIIL_Phishing_URL_Dataset.csv` setelah download; data mentah tidak disertakan di Git.
-
-### Kenapa memilih PhiUSIIL?
-
-- Kami memilih PhiUSIIL karena sumbernya bisa diverifikasi, kelasnya sudah diberi label, dan kolom URL mentah tersedia. Ini penting karena input program nantinya cuma teks URL, bukan data HTML atau atribut yang hanya ada di dataset.
-- Kami memakai seluruh 235.795 instance, tanpa mengambil subset atau membuang baris diam-diam. Setelah ekstraksi, model memakai 18 fitur; jumlah data dan fitur melampaui minimum rubrik (5.000 instance dan 10 atribut).
+1. **Audit sebelum split.** Kami merapikan spasi di awal dan akhir URL, lalu mengecualikan 15.351 baris duplikat URL/label, 6 baris dari 3 URL yang labelnya bertentangan, dan 4.834 URL invalid atau melewati batas input 4.096 karakter. Dari **1.760.661** baris sumber, tersisa **1.740.470** URL.
+2. **Split sekitar 80:20 berdasarkan domain.** Kami mengelompokkan URL berdasarkan domain yang bisa didaftarkan. Misalnya, `docs.example.test` dikelompokkan ke `example.test`. Hasilnya **1.392.130 train** dan **348.340 test**, dengan **0 domain tumpang tindih**. Seed split yang terpilih adalah `51`.
+3. **Feature extraction setelah split.** Kami menghitung 18 fitur untuk train dan test secara terpisah dengan fungsi yang sama seperti saat prediksi. Label menjadi target, bukan fitur. Kami tidak memakai scaler atau imputasi; fitur berupa angka dan nilai seperti `query_length=0` berarti URL memang tidak punya query.
+4. **Training dan evaluasi.** Kami fit Random Forest hanya pada train: 100 pohon, `criterion=gini`, `max_depth=20` (maksimum 20 split di satu jalur), `min_samples_leaf=2`, `max_features=sqrt`, `bootstrap=True`, dan `random_state=42`. Saat fit, bobot sampel portal resmi adalah 16, dokumentasi resmi 8, dan sumber utama 1. Metrik dihitung tanpa bobot dengan phishing sebagai kelas positif.
 
 ## 18 atribut yang dipakai model
 
@@ -104,99 +50,145 @@ Dataset sumber mencantumkan 54 fitur. Kami hanya membaca kolom `URL` sebagai inp
 | `explicit_https` | `1` kalau teks diawali `https://` (tidak sensitif kapital), selain itu `0`. |
 | `hostname_is_ip` | `1` kalau hostname bisa diparsing sebagai IPv4 atau IPv6, selain itu `0`. |
 
-## Alur training dan evaluasi
-
-1. Kami membaca URL dan label, lalu melakukan **stratified split 80:20** dengan `random_state=42`: **188.636 train** dan **47.159 test**.
-2. **Setelah split**, kami menjalankan feature extraction pada train dan test secara terpisah. Kami memakai fungsi yang sama saat prediksi.
-3. Kami fit Random Forest hanya pada train. Konfigurasi: 100 pohon, kriteria Gini, `max_depth=20` (maksimum 20 split di satu jalur root ke leaf), `min_samples_leaf=2` (minimal dua sampel train per leaf), `max_features=sqrt`, dan bootstrap aktif.
-4. Kami menjalankan prediksi pada test set dan menghitung metrik dengan phishing (`0`) sebagai kelas positif. Random Forest scikit-learn merata-ratakan estimasi probabilitas kelas dari pohon-pohonnya, lalu memilih kelas dengan rata-rata tertinggi. Kami tidak memakai test set untuk memilih hyperparameter.
-
-### Kenapa split 80:20 dan stratified?
-
-Kami memakai rasio 80:20 agar bagian train tetap besar dan 47.159 baris bisa kami sisihkan untuk test. Kami tidak menyimpulkan rasio ini lebih baik daripada rasio lain. `train_test_split(..., test_size=0.20, stratify=data["label"], random_state=42)` memilih baris secara acak, menjaga proporsi kedua kelas, dan membuat split bisa diulang selama data dan urutannya sama. Stratification tidak mengubah kelas menjadi 50:50.
-
-| Set | Legitimate (1) | Phishing (0) | Total |
-|---|---:|---:|---:|
-| Train | 107.880 | 80.756 | 188.636 |
-| Test | 26.970 | 20.189 | 47.159 |
-
-### Kenapa preprocessing-nya seperti ini?
-
-Sebelum split, kami memakai `load_dataset()` untuk membaca kolom yang dibutuhkan dan memvalidasi data: jumlah baris tepat, kedua label sesuai, dan tidak ada URL kosong. Kalau gagal, program berhenti; tidak ada imputasi atau penghapusan baris. **Kami melakukan feature extraction setelah split** lewat `prepare_split()`, secara terpisah untuk train dan test. Tiap URL diproses sendiri, jadi tidak ada statistik dari keseluruhan dataset yang dipakai untuk membentuk fitur.
-
-Kami memilih fitur panjang, hitungan simbol, dan flag biner karena bisa dihitung dengan cara yang sama untuk URL baru. Kami tidak memakai fitur HTML dan statistik berbasis dataset karena tidak tersedia dari satu input URL. Label tidak masuk ke tabel fitur. Tidak ada scaler, imputasi, atau resampling: fitur yang dipakai sudah numerik, validasi menolak URL kosong, dan pohon membandingkan nilai dengan threshold, bukan jarak antarbaris. Kami hanya fit model pada train dan memakai test untuk mengukur hasil.
-
 ## Manual penggunaan (Windows / PowerShell)
 
-Jalankan dari folder root repo. Kalau `.venv` dan dataset sudah ada, tidak perlu instal atau download ulang.
+Jalankan dari root repo. Pakai Python 3.13. Artefak disimpan lewat Git LFS. Hanya load file `joblib` dari sumber yang dipercaya.
 
 ```powershell
+git lfs pull
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\scripts\get_dataset.ps1
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe main.py train --output outputs/my-run
+& .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 ```
 
-Kalau download manual, ambil CSV resmi dari UCI dan taruh di path dataset di atas. Setelah training, jalankan prediksi berikut. Pakai file `model.joblib` dari training sendiri, bukan dari sumber yang tidak dipercaya.
+Untuk prediksi satu URL dari terminal:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py predict --model outputs/my-run/80_20/model.joblib --url "https://example.test/demo?id=12"
+& .\.venv\Scripts\python.exe main.py predict --model .\models\random-forest-multisource.joblib --url "https://example.test/demo?id=12"
 ```
 
-Untuk menghitung ulang laporan dari prediksi yang sudah disimpan, tanpa fit ulang:
+Untuk demo web, jalankan backend di terminal pertama:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.evaluation.report --run-dir outputs/my-run/80_20
+& .\.venv\Scripts\python.exe -m src.api --model .\models\random-forest-multisource.joblib
 ```
 
-## Contoh hitung manual
+Di terminal kedua:
 
-Input: `https://example.test/demo?id=12` (alamat contoh, tidak dibuka).
+```powershell
+cd frontend
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3017
+```
 
-- Host: `example.test` = 12 karakter; path: `/demo` = 5 karakter; query: `id=12` = 5 karakter. Panjang total = 8 + 12 + 5 + 1 + 5 = **31**.
-- Ada **2 digit**, **22 huruf** (rasio **22/31 ~= 0,7097**), **1 titik** di URL sekaligus di hostname, **1 tanda sama dengan**, dan **1 segmen path**. `has_query=1`, `explicit_https=1`, dan `hostname_is_ip=0`; hitungan simbol lain bernilai 0.
-- **Gini dari model aktual:** pada root pohon pertama, Gini sebelum split adalah **0,489352**. Setelah split `digit_count <= 0,5`, Gini tertimbang menjadi **0,348075**. Penurunannya **0,141277**. Rincian hitungannya kami taruh di docstring `create_model()` pada `src/model/random_forest.py`.
+Buka [web lokal di port 3017](http://127.0.0.1:3017). [Health check API](http://127.0.0.1:8000/api/health) hanya memeriksa kesiapan backend, bukan versi model. Kami selalu menuliskan `--model` agar backend tidak memakai baseline. Perintah `main.py train` di repo ini masih untuk baseline PhiUSIIL, bukan untuk train ulang model multisumber.
 
-### Dari fitur ke output: jejak model yang benar-benar dijalankan
+## Contoh hitung manual: dari training sampai prediksi
 
-Contoh Gini di atas menjelaskan **training**. Saat `predict`, model tidak menghitung Gini ulang; URL mengikuti threshold yang sudah tersimpan. Kami menelusuri jalur pohon pertama pada model 80:20 untuk URL contoh tadi:
+Angka ini kami ambil dari artefak `models/random-forest-multisource.joblib` yang benar-benar dijalankan.
 
-| Node | Kondisi yang dicek | Nilai input | Cabang yang diambil |
+### 1. Training: hitung Gini di root pohon pertama
+
+Saat membangun pohon, model membandingkan beberapa fitur dan kandidat threshold di tiap node. Pada fitur numerik, kandidat threshold bisa berasal dari titik tengah dua nilai berurutan yang berbeda. Untuk memisahkan hostname dengan **3 titik atau kurang** dari yang punya **4 titik atau lebih**, titik tengahnya adalah `(3 + 4) / 2 = 3,5`. Ini bukan rata-rata seluruh nilai fitur. Model memilih split dengan penurunan Gini tertimbang terbesar di antara kandidat valid yang diperiksa pada node itu.
+
+Di model aktual, pohon pertama memakai `hostname_dot_count <= 3,5` di root. Angka di tabel adalah **jumlah berbobot di pohon pertama**, bukan jumlah URL unik. Angkanya dipengaruhi oleh sampel yang bisa terambil berulang saat bootstrap dan oleh bobot yang kami berikan saat fit.
+
+| Node | Phishing (0) | Legitimate (1) | Total bobot | Gini |
+|---|---:|---:|---:|---:|
+| Root | 618.584 | 773.546 | 1.392.130 | 0,493805 |
+| Kiri: 3,5 atau kurang | 581.181 | 766.743 | 1.347.924 | 0,490524 |
+| Kanan: lebih dari 3,5 | 37.403 | 6.803 | 44.206 | 0,260420 |
+
+- Gini root: `1 − (618.584 / 1.392.130)² − (773.546 / 1.392.130)² ≈ 0,493805`.
+- Gini kiri: `1 − (581.181 / 1.347.924)² − (766.743 / 1.347.924)² ≈ 0,490524`.
+- Gini kanan: `1 − (37.403 / 44.206)² − (6.803 / 44.206)² ≈ 0,260420`.
+- Gini setelah split: `(1.347.924 / 1.392.130 × 0,490524) + (44.206 / 1.392.130 × 0,260420) ≈ 0,483217`.
+- Penurunan Gini: sekitar **0,010587**, dihitung dari nilai sebelum dibulatkan. Kami menimbang setiap cabang sesuai total bobotnya, bukan mengambil rata-rata biasa.
+
+### 2. Prediksi: ubah input menjadi 18 fitur
+
+**Input:** `https://example.test/demo?id=12`. Ini alamat contoh untuk menghitung fitur, bukan situs phishing yang kami buka atau verifikasi.
+
+| Fitur | Nilai dan cara menghitung |
+|---|---|
+| `url_length` | `8 + 12 + 5 + 1 + 5 = 31`: skema, hostname, path, tanda ?, dan isi query. |
+| `hostname_length`, `path_length`, `query_length` | `12`, `5`, `5`: hostname `example.test`, path `/demo`, dan query `id=12`. |
+| `digit_count`, `letter_ratio` | `2` digit (1 dan 2) dan `22 / 31 = 0,709677` untuk rasio huruf (dibulatkan). |
+| `dot_count`, `hostname_dot_count` | `1` dan `1`; titik yang sama ada di hostname. |
+| `equals_count`, `path_segments` | `1` tanda sama dengan dan `1` segmen, yaitu `demo`. |
+| `hyphen_count`, `underscore_count`, `at_count`, `percent_count`, `ampersand_count` | Semuanya `0`; karakter yang dihitung oleh kelima fitur tersebut tidak ada. |
+| `has_query`, `explicit_https`, `hostname_is_ip` | `1`, `1`, `0`: query ada, URL diawali HTTPS, dan hostname bukan alamat IP. |
+
+### 3. Ikuti threshold dan gabungkan output 100 pohon
+
+Saat prediksi kami **tidak menghitung Gini ulang**. Di pohon pertama, `hostname_dot_count=1` memenuhi `1 <= 3,5`, jadi masuk ke kiri. Lalu `path_segments=1` memenuhi `1 <= 1,5`, jadi masuk ke kiri lagi. Setelah 16 keputusan, input sampai di **leaf 2937**.
+
+<details>
+<summary>Jalur lengkap pohon pertama (angka dibulatkan untuk tampilan)</summary>
+
+| Node | Kondisi | Nilai input | Cabang |
 |---|---|---:|---|
-| 0 | `digit_count <= 0,5` | 2 | Kanan |
-| 330 | `explicit_https <= 0,5` | 1 | Kanan |
-| 332 | `letter_ratio <= 0,786020` | 0,709677 | Kiri |
-| 333 | `url_length <= 26,5` | 31 | Kanan |
-| 437 | `path_segments <= 0,5` | 1 | Kanan |
+| 0 | `hostname_dot_count <= 3,5` | 1 | Kiri |
+| 1 | `path_segments <= 1,5` | 1 | Kiri |
+| 2 | `hostname_length <= 24,5` | 12 | Kiri |
+| 3 | `hyphen_count <= 2,5` | 0 | Kiri |
+| 4 | `letter_ratio <= 0,735741` | 0,709677 | Kiri |
+| 5 | `digit_count <= 0,5` | 2 | Kanan |
+| 617 | `has_query <= 0,5` | 1 | Kanan |
+| 2687 | `hostname_dot_count <= 1,5` | 1 | Kiri |
+| 2688 | `digit_count <= 31,5` | 2 | Kiri |
+| 2689 | `equals_count <= 0,5` | 1 | Kanan |
+| 2741 | `explicit_https <= 0,5` | 1 | Kanan |
+| 2929 | `url_length <= 82,5` | 31 | Kiri |
+| 2930 | `letter_ratio <= 0,658814` | 0,709677 | Kanan |
+| 2932 | `letter_ratio <= 0,659333` | 0,709677 | Kanan |
+| 2934 | `digit_count <= 2,5` | 2 | Kiri |
+| 2935 | `hostname_length <= 7,5` | 12 | Kanan |
 
-Input sampai di **leaf 577**. Proporsi kelas di leaf itu adalah `[1, 0]` dalam urutan kelas `[phishing (0), legitimate (1)]`. Jadi pohon pertama memberi estimasi phishing **1,0**. Dari seluruh 100 pohon, jumlah estimasi phishing yang terukur adalah **100,0**, sehingga skor Random Forest = **100,0 / 100 = 1,0**. Skor legitimate = **0,0**, jadi output akhirnya `label: 0`, `prediction: phishing`. Skor 1,0 bukan jaminan bahwa situsnya benar-benar phishing.
+</details>
 
-## Screenshot output program
+- **Pohon pertama:** leaf punya total bobot 390, semuanya dari kelas phishing. Skor phishing = `390 / 390 = 1`; skor legitimate = `0 / 390 = 0`.
+- **Random Forest:** kami menjumlahkan skor per kelas dari 100 pohon, lalu membagi masing-masing dengan 100. Total skor phishing **91,435141** menghasilkan **91,44%**. Total skor legitimate **8,564859** menghasilkan **8,56%**. Karena skor phishing lebih tinggi, output model adalah **label `0`**. Skor ini prediksi model dari teks, bukan bukti bahwa alamat contoh itu phishing.
 
-![Windows Terminal menampilkan JSON hasil prediksi dan metrik test 80:20](docs/images/output-program.png)
+### Output aktual dari CLI
 
-Kami mengambil screenshot dari Windows Terminal setelah menjalankan `main.py predict` dengan model tersimpan. Di bawah output JSON, terminal menampilkan `metrics_summary.csv` dari run 80:20 yang sama. Tidak ada training ulang untuk mengambil screenshot.
+```json
+{
+  "label": 0,
+  "prediction": "phishing",
+  "estimated_phishing_probability": 0.9143514062065975,
+  "note": "Prediksi model, bukan jaminan keamanan. URL tidak dibuka."
+}
+```
 
-## Hasil test 80:20 (run 12 Desember 2026)
+## Hasil evaluasi multisumber
 
-| Metrik | Hasil |
-|---|---:|
-| Accuracy | **99,52%** |
-| Precision phishing | 99,88% |
-| Recall phishing | 99,00% |
-| F1 phishing | 99,44% |
+Dari **348.340 URL test**, ada **152.831 phishing** dan **195.509 legitimate**. Baris menunjukkan label asli, kolom menunjukkan prediksi.
 
-**Confusion matrix** (baris = label asli, kolom = prediksi):
-
-| Asli / Prediksi | Legitimate (1) | Phishing (0) |
+| Asli / Prediksi | Phishing (`0`) | Legitimate (`1`) |
 |---|---:|---:|
-| Legitimate (1) | 26.945 | 25 |
-| Phishing (0) | 201 | 19.988 |
+| Phishing (`0`) | 131.253 | 21.578 |
+| Legitimate (`1`) | 15.475 | 180.034 |
 
-Dari 47.159 URL di test set, kami menemukan **201 phishing yang diprediksi legitimate** dan **25 legitimate yang diprediksi phishing**. Ini hasil split acak per baris, bukan uji khusus terhadap domain baru atau URL masa depan. Domain yang sama bisa muncul pada train dan test, dan model tidak memeriksa isi maupun perilaku halaman. Prediksi bukan jaminan keamanan.
+| Metrik test | Perhitungan | Hasil |
+|---|---|---:|
+| Akurasi | `(131.253 + 180.034) / 348.340` | **89,36%** |
+| Precision phishing | `131.253 / (131.253 + 15.475)` | 89,45% |
+| Recall phishing | `131.253 / (131.253 + 21.578)` | 85,88% |
+| F1 phishing | `2 × 131.253 / (2 × 131.253 + 15.475 + 21.578)` | 87,63% |
+| False positive rate legitimate | `15.475 / (15.475 + 180.034)` | 7,92% |
 
-Run lokal: `outputs/visible-80-20-20261212-123625/80_20/`. Folder ini berisi `confusion_matrix.png`, `evaluation_report.md`, `metrics_summary.csv`, `metrics.json`, `test_predictions.csv`, `train.csv`, `test.csv`, dan `model.joblib`. Kami tidak menyertakan folder `outputs/` di Git. Untuk membuat ulang artefaknya, jalankan perintah training di atas.
+Pada **787 URL dokumentasi resmi yang sama**, baseline menandai semua **787** sebagai phishing, sedangkan model multisumber menandai **43**. Itu perbandingan false positive pada kumpulan URL legitimate tersebut, bukan perbandingan akurasi pada test set yang sama. Pada test multisumber, **21.578** URL phishing masih diprediksi legitimate.
+
+[Laporan eksperimen](docs/multisource-results.md) · [Metrik test dan rincian per sumber (JSON)](docs/multisource-metrics.json)
+
+### Hasil train dari model tersimpan
+
+Kami menjalankan ulang **prediksi**, bukan training, pada **1.392.130 URL train**. Model memprediksi **1.275.829** URL dengan benar: `1.275.829 / 1.392.130 = 91,65%`. Ini akurasi pada data train dan bukan ukuran performa pada domain baru.
+
+| Asli / Prediksi | Phishing (`0`) | Legitimate (`1`) |
+|---|---:|---:|
+| Phishing (`0`) | 543.582 | 78.234 |
+| Legitimate (`1`) | 38.067 | 732.247 |
 
 ## Tabel 1. Deskripsi Pekerjaan Anggota
 
@@ -210,48 +202,20 @@ Kami mengikuti format tabel pada halaman 2 **Tugas.AI.2526.pdf** dan menambahkan
 
 ## Tabel 2. Spesifikasi Program
 
-Kami mengikuti format **Input/Output untuk Training dan Testing** pada halaman 2 `Tugas.AI.2526.pdf`. Dari format yang diperbolehkan, kami memakai **CSV**. Kami tidak mengubah file sumber; pipeline membaca `URL` dan `label`, membagi baris menjadi train dan test, lalu menghitung fitur setelah split.
+Kami mengikuti format Training dan Testing di **Tugas.AI.2526.pdf**. Data sumber berupa CSV dan Parquet; kami menyatukan pasangan URL dan label sebelum split.
 
 | | Training | Testing |
 |---|---|---|
-| **Input** | Bagian train dari CSV PhiUSIIL: **188.636 baris** berisi URL dan label asli. Setelah split, kami menghitung 18 fitur dari URL dan memakai label sebagai target training. Salinan split disimpan di `train.csv`. | Bagian test dari CSV yang sama: **47.159 baris** berisi URL dan label asli. Kami memakai model hasil training untuk memprediksi kelas dari 18 fitur URL. Label asli hanya dipakai untuk evaluasi. Salinan split disimpan di `test.csv`. |
-| **Output** | 1. Classifier Random Forest tersimpan di `model.joblib`.<br>2. Output kelas per baris train tersedia di `train_predictions.csv`.<br>3. Akurasi train **99,5998%**; metrik tersimpan di `train_metrics.json`.<br>4. Grafik opsional tersedia sebagai `train_confusion_matrix.png`. | 1. Output kelas per baris test tersimpan di `test_predictions.csv`.<br>2. Akurasi test **99,52%** pada run 80:20 yang kami laporkan; metrik terperinci tersedia di `metrics.json` dan `metrics_summary.csv`.<br>3. Grafik opsional tersedia sebagai `confusion_matrix.png`. |
+| **Input** | **1.392.130 URL** hasil audit. Setelah split, kami ekstrak 18 fitur dan memakai label sebagai target. | **348.340 URL** dari domain yang tidak dipakai untuk train. Kami ekstrak 18 fitur dengan cara yang sama; label asli hanya untuk evaluasi. |
+| **Output** | Model `models/random-forest-multisource.joblib` (Git LFS). Kelas hasil prediksi untuk setiap URL train dipakai untuk menghitung **akurasi train 91,65%** dan confusion matrix di atas. CSV prediksi per URL tidak disertakan di Git. | Kelas hasil prediksi untuk setiap URL dievaluasi dengan label asli. **Akurasi 89,36%**. Confusion matrix dan metrik agregat tersedia di README dan JSON. CSV prediksi per URL tidak disertakan di Git. |
 
-Kami menjalankan training dan evaluasi test dalam satu perintah, `main.py train`. Perintah `main.py predict` kami gunakan untuk demo prediksi satu URL baru, bukan untuk menghitung akurasi test set.
-
-## Hasil train 80:20 (model tersimpan)
-
-Kami menjalankan prediksi ulang pada **188.636 baris train** dengan model tersimpan dari run 12 Desember 2026, tanpa fit ulang. Model memprediksi **187.881 baris dengan benar**: `187.881 / 188.636 x 100 = 99,5998%`. Ini akurasi pada data yang dipakai untuk fit, bukan ukuran performa pada data baru. Akurasi test pada run yang sama tetap **99,52%**.
-
-![Confusion matrix train: 107843 legitimate benar, 37 false positive, 718 false negative, 80038 phishing benar](docs/images/train-confusion-matrix.png)
-
-Untuk menghasilkan `train_predictions.csv`, `train_metrics.json`, dan `train_confusion_matrix.png` dari run lokal yang sudah ada:
-
-```powershell
-.\.venv\Scripts\python.exe -m src.evaluation.train_report --run-dir outputs/visible-80-20-20261212-123625/80_20
-```
-
-CSV hasil berisi `source_row`, `actual_label`, dan `predicted_label` untuk setiap baris train, tanpa menyertakan URL mentah. Output disimpan di folder run lokal.
-
-## Fungsi tiap script
-
-Kami menjelaskan input, proses, dan output langsung di fungsi terkait dalam source code.
+## File terkait
 
 | File | Fungsi |
 |---|---|
-| `scripts/get_dataset.ps1` | Download dan cek CSV PhiUSIIL tanpa menjalankan training. |
-| `main.py` | Entry point CLI untuk `train` dan `predict`. |
-| `src/data/dataset_loader.py` | Baca URL dan label, lalu cek jumlah baris dan nilai label. |
-| `src/data/data_splitter.py` | Buat split train/test dengan proporsi kelas yang dijaga. |
-| `src/data/feature_extractor.py` | Parse URL dan hitung 18 fitur numerik. |
-| `src/data/preprocessing.py` | Jalankan feature extraction sesudah split. |
-| `src/model/random_forest.py` | Bangun classifier scikit-learn dari parameter config. |
-| `src/model/train.py` | Sambungkan pipeline, jalankan fit dan evaluasi, lalu simpan hasil. |
-| `src/evaluation/metrics.py` | Hitung metrik dan confusion matrix dari label asli serta hasil prediksi. |
-| `src/evaluation/report.py` | Buat laporan dan gambar confusion matrix dari hasil evaluasi. |
-| `src/evaluation/train_report.py` | Buat prediksi, metrik, dan grafik train dari model tersimpan tanpa fit ulang. |
-| `src/inference/predict.py` | Pakai model tersimpan untuk prediksi satu URL baru dan tampilkan skor phishing. |
-| `tests/test_pipeline.py` | Cek schema fitur, split/train/predict, dan label positif untuk metrik. |
-| `config.yaml` | Atur path dataset, split, dan parameter model. |
-
-Feature extraction dan pipeline bisa diubah di repo. `fit()`, `predict()`, dan `predict_proba()` adalah implementasi scikit-learn; ubah setelan model dari `config.yaml`, bukan dari file di `.venv`. Kalau fitur berubah, train ulang. Kalau threshold keputusan berubah, evaluasi ulang metriknya.
+| `src/data/feature_extractor.py` | Menghitung 18 fitur numerik dari teks URL. |
+| `src/inference/predict.py` | Memakai model tersimpan dan mengembalikan kelas serta skor phishing. |
+| `src/api.py` | Menyediakan `POST /api/predict` dan `GET /api/health`. |
+| `main.py` | Entry point untuk prediksi CLI dan training baseline. |
+| `docs/multisource-results.md` | Rangkuman data, audit, dan evaluasi model multisumber. |
+| `docs/multisource-metrics.json` | Confusion matrix dan metrik test per sumber. |
