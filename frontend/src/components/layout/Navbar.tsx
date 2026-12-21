@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Moon, ShieldCheck, Sun, X } from "lucide-react";
+import Image from "next/image";
 
 const THEME_STORAGE_KEY = "phishguard_theme_v1";
 
@@ -51,9 +52,17 @@ export default function Navbar() {
           className="inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:justify-self-start"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant/40 bg-surface-variant text-primary">
+          <Image
+            src="/logo_phishguard.png"
+            alt="Logo PhishGuard"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-lg object-contain"
+            priority
+          />
+          {/* <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant/40 bg-surface-variant text-primary">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
+          </span> */}
           <span className="font-display text-lg font-bold tracking-tight">
             <span className="text-primary">Phish</span>
             <span className="text-secondary">Guard</span>

@@ -42,10 +42,7 @@ export default function HomePage() {
       {/* Hero Card */}
       <section className="rounded-2xl border border-outline-variant/60 bg-surface-lowest px-5 py-10 sm:px-10 sm:py-12">
         <div className="mx-auto max-w-4xl space-y-6 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/40 bg-surface-variant/75 px-3.5 py-1 text-xs font-medium text-primary">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>API Lokal • Random Forest 2 Kelas (Teks URL Saja)</span>
-          </div>
+
 
           <div className="space-y-3">
             <h1 className="font-display text-display-mobile font-bold tracking-tight text-on-surface sm:text-display-lg">
